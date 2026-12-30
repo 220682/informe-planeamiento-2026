@@ -68,6 +68,52 @@ section[data-e="1"]::after{content:"PARTE 1 · AUDITORÍA PS-108 FASE 2";color:v
 .hm td{text-align:center;font:600 14px "JetBrains Mono",monospace;padding:7px 4px}.hm td:first-child{text-align:left;font:15px Inter,"Segoe UI",sans-serif}
 #dbody td,#dbody th{font-size:14px;padding:6px}.cel{cursor:pointer;text-align:center;border-radius:6px}.cel.r{background:#F8717133;color:var(--bad)}.cel.g{color:var(--ok)}
 #dexp p{font-size:16px;margin-bottom:12px}
+
+/* ---- celular: una columna, se desplaza hacia abajo y se desliza a los lados para cambiar de lámina */
+html.movil,.movil body{height:auto;overflow:visible;overflow-x:clip;background:var(--bg)}
+.movil #stage{position:static;width:auto;height:auto;min-height:100vh;transform:none!important;overflow:visible;overflow-x:clip}
+.movil section{position:relative;inset:auto;padding:56px 16px 90px}
+.movil section[data-e]::after{left:16px;right:auto;top:18px;font-size:10px;letter-spacing:.04em;padding:4px 9px}
+.movil .fic{right:16px;top:18px;font-size:10px;letter-spacing:.02em;padding:4px 9px}
+.movil section>div:not(.fic){margin-top:14px!important}.movil section>div:first-child{margin-top:0!important}
+.movil .k{font-size:12px!important;letter-spacing:.1em}
+.movil h1{font-size:33px!important;margin:12px 0!important}
+.movil h2{font-size:23px!important;margin:8px 0 14px!important}
+.movil p,.movil li{font-size:16px!important}.movil .big{font-size:38px!important;margin:12px 0!important}
+.movil .card{padding:15px 16px!important}
+.movil .grid,.movil section>div[style*="grid-template-columns:878px"]{grid-template-columns:minmax(0,1fr)!important;height:auto!important;gap:12px!important}
+.movil section>div[style*="display:flex"]{flex-direction:column;align-items:stretch!important;gap:12px!important}
+.movil section>div>*,.movil .card{min-width:0;max-width:100%}
+.movil .card[style*="width:840px"]{width:100%!important;padding:8px!important}
+.movil #scurve{width:100%;height:auto;max-height:82vh}
+.movil .src{position:static;margin-top:16px;font-size:12px;line-height:1.5}.movil .lk{margin:0 8px 8px 0}
+.movil .src .lk{font-size:14px!important;padding:9px 13px!important}
+.movil div[style*="205px 1fr"]{grid-template-columns:118px minmax(0,1fr) 48px 44px!important;gap:8px!important}
+.movil div[style*="205px 1fr"] b{font-size:16px!important}
+.movil div[style*="315px 235px"]{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)!important;height:auto!important;padding:9px 0;gap:6px 10px!important}
+.movil div[style*="315px 235px"]>:first-child{grid-column:1/-1}.movil div[style*="315px 235px"]>:not(:first-child){zoom:.62}.movil .mut[style*="315px 235px"]>*{zoom:1!important}
+.movil .bar{gap:5px}.movil .lab{gap:5px}.movil #wk{gap:3px}.movil #wkl{gap:3px}.movil .bar b{font-size:13px}.movil #wk b{font-size:9.5px}.movil .lab span{font-size:11px}.movil #wkl span{font-size:9px}
+.movil td{font-size:14px;padding:7px 5px}.movil th{font-size:11px;padding:6px 5px;width:auto!important}
+.movil tr[style*="height"]{height:auto!important}
+.movil .hm{table-layout:fixed}.movil .hm th:first-child{width:112px!important}.movil .hm td{font-size:11px;padding:6px 1px}.movil .hm td:first-child{font-size:12px;line-height:1.25}.movil .hm th{font-size:9px;letter-spacing:0;padding:4px 1px}
+/* tablas de 4 columnas o más: cada fila es una ficha */
+.movil .fichas,.movil .fichas tbody{display:block}.movil .fichas tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 13px;margin-bottom:10px}.movil .fichas tr.cab{display:none}
+.movil .fichas td{display:flex;gap:10px;border:0;padding:4px 0;font-size:15px;text-align:left}.movil .fichas td::before{content:attr(data-l);flex:0 0 104px;color:var(--mut);font-size:13px;line-height:1.6}
+.movil .fichas td>span.v{flex:1;min-width:0}.movil .fichas td.tit{font-weight:700;font-size:16px;padding-bottom:6px}.movil .fichas td.tit::before{display:none}.movil .fichas td.tit[data-n]::before{display:inline;content:attr(data-n) ' ·';flex:none;color:var(--cy);font-size:16px;line-height:inherit}.movil .fichas td.oc{display:none}
+.movil .fichas tr:not(.cab){display:flex;flex-wrap:wrap;gap:0 14px}.movil .fichas td{flex:1 1 100%}.movil .fichas td.num{flex:1 1 40%}.movil .fichas td.num::before{flex:0 0 auto;font-family:Inter,"Segoe UI",sans-serif}
+.movil table:not(.fichas) td.num.ok{white-space:nowrap}.movil div[style*="315px 235px"]>* .mut{font-size:17px!important}
+.movil .fichas td a{display:inline-block;padding:4px 14px;border:1px solid var(--cy);border-radius:8px;text-decoration:none}
+.movil .flow{flex-wrap:wrap}.movil .flow button{flex:1 1 22%;padding:11px 4px;font-size:12px!important}.movil #flowd{min-height:0!important}
+.movil #rqv{gap:2px!important}.movil .task.fall{transform:translateX(6px)}
+.movil iframe.marco{width:100%!important;transform:none!important;height:76vh!important}
+.movil section>div:has(>iframe[title="Dashboard semanal"]){height:auto!important}
+.movil iframe#flujoi{height:calc(56.25vw + 262px)!important}
+.movil #nav{position:fixed;left:0;right:0;bottom:0;padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:#060B14f2;border-top:1px solid var(--line);z-index:9}
+.movil #nav button{padding:11px 16px;font-size:16px}.movil #nav #cnt{margin-right:auto}.movil #nav #bp,.movil #nav #bn{min-width:64px}
+.movil #bar{position:fixed;z-index:10}
+.movil #index{position:fixed;inset:10px 10px 74px;grid-template-columns:1fr;overflow:auto;padding:12px;background:#0a1220}.movil #index button{padding:12px 14px;font-size:15px}
+.movil #notes{position:fixed;left:10px;right:10px;bottom:74px;max-height:50vh;overflow:auto}
+@media(min-width:600px){.movil .grid.g2,.movil .grid.g3,.movil .grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))!important}.movil iframe#flujoi{height:92vh!important}.movil .flow button{flex-basis:11%}}
 </style>
 </head>
 <body>
@@ -81,7 +127,7 @@ section[data-e="1"]::after{content:"PARTE 1 · AUDITORÍA PS-108 FASE 2";color:v
 <div class="card" id="irp1" style="border-color:var(--ok);padding:28px 30px;cursor:pointer"><div class="k" style="color:var(--ok);font-size:18px">Parte 1</div><h2 style="margin:12px 0 12px;font-size:32px">Auditoría al servicio PS-108 Fase 2</h2><p style="font-size:19px">Lo que se hizo, con datos reales: qué resultó, qué falló y por qué. El control de 6 semanas empezó el 16.11.2026, solo en este servicio.</p></div>
 <div class="card" id="irp2" style="border-color:var(--cy);padding:28px 30px;cursor:pointer"><div class="k" style="font-size:18px">Parte 2</div><h2 style="margin:12px 0 12px;font-size:32px">Propuesta de mejora para el año 2027</h2><p style="font-size:19px">Lo que se hará: un mismo flujo para todos los servicios, de la adjudicación al reporte a gerencia. Se muestra con 10 servicios ficticios.</p></div></div>
 <div style="margin-top:28px"><button id="verv" style="font:700 20px Inter,'Segoe UI',sans-serif;background:var(--cy);color:#06121c;border:0;border-radius:12px;padding:16px 28px;cursor:pointer">▶ Ver video de propuesta 2027</button></div>
-<div class="src">Teclas: → avanzar · ← volver · I índice · F pantalla completa</div>
+<div class="src"><span id="tec">Teclas: → avanzar · ← volver · I índice · F pantalla completa</span></div>
 
 </section>
 
@@ -117,7 +163,7 @@ section[data-e="1"]::after{content:"PARTE 1 · AUDITORÍA PS-108 FASE 2";color:v
 </section>
 
 <section data-e="1" data-t="Fase 2: curva S">
-<div class="k">PS-108 · Facilidades de Villa Fase 2</div><h2>Programado contra real (pasa el mouse por la curva)</h2>
+<div class="k">PS-108 · Facilidades de Villa Fase 2</div><h2>Programado contra real <span id="cvh">(pasa el mouse por la curva)</span></h2>
 <div style="display:flex;gap:18px">
 <div class="card" style="width:840px;padding:12px"><svg id="scurve" width="815" height="400"></svg></div>
 <div style="flex:1"><div class="card" style="margin-bottom:12px"><div class="mut">Al 26.12</div><div class="big cy">65.9%</div><p>real · programado <b class="am">83.1%</b></p></div>
@@ -363,9 +409,16 @@ section[data-e="1"]::after{content:"PARTE 1 · AUDITORÍA PS-108 FASE 2";color:v
 <script>
 const $=id=>document.getElementById(id), S=[...document.querySelectorAll('section')];
 let cur=0;
-function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);$('stage').style.transform=`translate(-50%,-50%) scale(${k})`}
+const CEL=matchMedia('(max-width:820px),(max-height:500px) and (pointer:coarse)');
+function fit(){const c=CEL.matches,k=Math.min(innerWidth/1280,innerHeight/720);document.documentElement.classList.toggle('movil',c);$('stage').style.transform=c?'':`translate(-50%,-50%) scale(${k})`}
+document.querySelectorAll('section table').forEach(t=>{const h=[...t.querySelectorAll('tr:first-child th')];if(h.length<4||t.classList.contains('hm'))return;   // en celular, cada fila es una ficha
+ t.classList.add('fichas');h[0].parentNode.classList.add('cab');const ti=/^n/i.test(h[0].textContent.trim())&&h[0].textContent.trim().length<5?1:0;
+ t.querySelectorAll('tr:not(.cab)').forEach(r=>[...r.children].forEach((d,i)=>{d.dataset.l=h[i].textContent;if(i===ti){d.classList.add('tit');if(ti)d.dataset.n=r.children[0].textContent}else if(i<ti)d.classList.add('oc');const s=document.createElement('span');s.className='v';while(d.firstChild)s.appendChild(d.firstChild);d.appendChild(s)}))});
+(function(){let x0=null,y0,no;   // deslizar a los lados cambia de lámina
+ addEventListener('touchstart',e=>{const t=e.touches[0];x0=e.touches.length>1?null:t.clientX;y0=t.clientY;no=e.target.closest('input,#index')},{passive:true});
+ addEventListener('touchend',e=>{if(x0===null||no||!CEL.matches)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy))paso(dx<0?1:-1)},{passive:true})})();
 addEventListener('resize',fit);fit();
-function show(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,j)=>s.classList.toggle('on',j===cur));
+function show(i){cur=Math.max(0,Math.min(S.length-1,i));if(CEL.matches)scrollTo(0,0);S.forEach((s,j)=>s.classList.toggle('on',j===cur));
  $('cnt').textContent=(cur+1)+' / '+S.length;$('bar').style.width=((cur+1)/S.length*100)+'%';
  const a=S[cur].querySelector('aside');$('notes').textContent=a?a.textContent:'';S.forEach(s=>{const x=s.querySelector('aside');if(x)x.style.display='none'});
  $('index').classList.remove('on');grow();
@@ -383,17 +436,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.
 
 /* curva S: [fecha, programado, real] */
 const C=[['14.10',.45,.45],['17.10',1.83,1.83],['24.10',5.23,5.23],['31.10',9.04,9.04],['07.11',12.86,12.86],['14.11',17.25,17.25],['21.11',23.58,23.58],['28.11',29.52,28.63],['05.12',38.66,35.44],['12.12',57.71,46.08],['19.12',76.49,58.96],['26.12',83.14,65.9],['31.12',87.45,null],['09.01',93.04,null],['16.01',99.77,null],['19.01',100,null]];
-(function(){const W=815,H=400,L=44,R=14,T=40,B=34,sv=$('scurve');
+(function(){const M=CEL.matches,W=M?360:815,H=M?330:400,L=M?38:44,R=14,T=40,B=34,sv=$('scurve');sv.setAttribute('viewBox',`0 0 ${W} ${H}`);if(M){sv.setAttribute('width',W);sv.setAttribute('height',H)}
  const t=s=>{const [d,m]=s.split('.').map(Number);return (Date.UTC(m<10?2027:2026,m-1,d)-Date.UTC(2026,9,14))/864e5};
  const max=t('19.01'),x=s=>L+t(s)/max*(W-L-R),y=v=>T+(100-v)/100*(H-T-B);
  let h='';for(let v=0;v<=100;v+=25)h+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#23344F"/><text x="4" y="${y(v)+4}" fill="#8FA3BF" font-size="12">${v}%</text>`;
- C.forEach((p,i)=>{if(i%2==1&&i>1||i==0)h+=`<text x="${x(p[0])}" y="${H-10}" fill="#8FA3BF" font-size="11" text-anchor="middle">${p[0]}</text>`});
+ C.forEach((p,i)=>{if(M?i%4==3||i==0:i%2==1&&i>1||i==0)h+=`<text x="${x(p[0])}" y="${H-10}" fill="#8FA3BF" font-size="11" text-anchor="middle">${p[0]}</text>`});
  h+=`<line x1="${x('16.11')}" x2="${x('16.11')}" y1="${T}" y2="${H-B}" stroke="#35D0E0" stroke-dasharray="4 4"/><text x="${x('16.11')+6}" y="${T+12}" fill="#35D0E0" font-size="12">Inicia 6WLA</text>`;
  h+=`<line x1="${x('12.12')}" x2="${x('12.12')}" y1="${T}" y2="${H-B}" stroke="#F87171" stroke-dasharray="4 4"/><text x="${x('12.12')+6}" y="${H-B-8}" fill="#F87171" font-size="12">Término contractual</text>`;
  const line=(k,c)=>`<polyline fill="none" stroke="${c}" stroke-width="3.5" points="${C.filter(p=>p[k]!=null).map(p=>x(p[0])+','+y(p[k])).join(' ')}"/>`;
  h+=line(1,'#F2A65A')+line(2,'#35D0E0');
  C.forEach(p=>{h+=`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="3.5" fill="#F2A65A"/>`+(p[2]!=null?`<circle cx="${x(p[0])}" cy="${y(p[2])}" r="3.5" fill="#35D0E0"/>`:'')});
- h+=`<text id="tip" x="${L}" y="18" fill="#EAF1FB" font-size="15" font-family="JetBrains Mono">— programado (ámbar)  — real (cian)</text><line id="cur" y1="${T}" y2="${H-B}" stroke="#fff5"/>`;
+ h+=`<text id="tip" x="${L}" y="18" fill="#EAF1FB" font-size="${M?11.5:15}" font-family="JetBrains Mono">— programado (ámbar)  — real (cian)</text><line id="cur" y1="${T}" y2="${H-B}" stroke="#fff5"/>`;
  sv.innerHTML=h;
  sv.addEventListener('mousemove',e=>{const r=sv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*W;
   const p=C.reduce((a,b)=>Math.abs(x(b[0])-px)<Math.abs(x(a[0])-px)?b:a);
@@ -427,6 +480,7 @@ function paso(k){show(cur+k)}
 addEventListener('message',e=>{if(e.data&&e.data.nav)dispatchEvent(new KeyboardEvent('keydown',{key:e.data.nav,bubbles:true}))});
 $('irp1').onclick=()=>show(S.findIndex(s=>s.dataset.t.startsWith('Parte 1')));$('irp2').onclick=()=>show(S.findIndex(s=>s.dataset.t.startsWith('Parte 2')));
 $('verv').onclick=()=>{show(S.findIndex(s=>s.dataset.t==='El flujo en video'));const v=$('flujoi'),f=()=>v.contentWindow.postMessage('reproducir','*');v.addEventListener('load',()=>setTimeout(f,300),{once:true});setTimeout(f,300)};
+if(CEL.matches){$('tec').textContent='Desliza a los lados o usa las flechas de abajo para cambiar de lámina';$('cvh').textContent='(toca la curva)';S.forEach(s=>s.querySelectorAll('p').forEach(p=>{if(p.textContent.includes('a la derecha se ve'))p.textContent=p.textContent.replace('a la derecha','abajo')}))}
 show(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
 </script>
 </body>

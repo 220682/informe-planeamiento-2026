@@ -26,6 +26,13 @@ label{font-size:13px;color:var(--mut);display:flex;gap:5px;align-items:center}
 #info{position:fixed;left:50%;top:16%;transform:translateX(-50%);width:min(640px,92vw);background:#0E192B;border:2px solid var(--cy);border-radius:14px;padding:22px 26px;display:none;z-index:3}
 #info h2{font-size:28px;margin-bottom:10px;color:var(--cy)} #info p{font-size:19px;line-height:1.5;margin-bottom:14px}
 body.rec #ctl,body.rec #start{display:none}
+/* celular vertical: la animación arriba y los controles debajo, siempre a la vista */
+@media(max-width:700px) and (orientation:portrait){html,body:not(.rec){overflow:auto}
+body:not(.rec) #wrap,body:not(.idle):not(.rec) #wrap{inset:0 0 auto 0;height:56.25vw}
+body:not(.rec) #cv,body:not(.idle):not(.rec) #cv{width:100vw;height:56.25vw}
+#ctl,body.idle #ctl{opacity:1;pointer-events:auto;left:8px;right:8px;top:calc(56.25vw + 10px);bottom:auto;transform:none;width:auto;max-width:none}
+#caps{flex-wrap:wrap;justify-content:center}#caps button{min-width:42px;padding:10px 6px}#play,#mute,#full{padding:11px 14px}
+#start{top:28vw;font-size:17px;padding:13px 20px;white-space:nowrap}#info{top:10px}}
 </style></head><body>
 <div id="wrap"><canvas id="cv" width="1920" height="1080" role="img" aria-label="Animación del flujo de planeamiento 2027"></canvas></div>
 <button id="start">▶ Reproducir con voz</button>
@@ -3293,13 +3300,16 @@ function dibujar(i){ const cp=CAPS[i], es=cp.escenas; let j=0; while(j<es.length
   const $=id=>document.getElementById(id);
   let VEL=1.15, T=0, playing=false, muted=false, last=0, curAudio=null, curId=null, started=false;
   const scenes=CAPS.flatMap(c=>c.escenas), audios={};
-  const audio=id=>audios[id]||(audios[id]=new Audio('audio/'+id+'.mp3'));
+  // en celular se usa un solo reproductor: el teléfono solo deja sonar al que se activó con el toque
+  const uno=matchMedia('(pointer:coarse)').matches?new Audio():null;
+  const audio=id=>{ if(uno){ if(uno.dataset.id!==id){ uno.dataset.id=id; uno.src='audio/'+id+'.mp3'; const s=scenes[scenes.findIndex(x=>x.id===id)+1]; if(s) fetch('audio/'+s.id+'.mp3').catch(()=>{}); } return uno; } return audios[id]||(audios[id]=new Audio('audio/'+id+'.mp3')); };
+  const sinPermiso=e=>{ if(e.name==='NotAllowedError'){ playing=false; started=false; $('start').style.display=''; ui(); } };   // el teléfono pide un toque para dar sonido
   function syncAudio(){
     const e=scenes.find(s=>T>=s.ini && T<s.ini+s.audio-0.05);
     if (curAudio && (!e || e.id!==curId || !playing)) curAudio.pause();
     if (!e){ curId=null; curAudio=null; return; }
     curId=e.id; curAudio=audio(e.id); curAudio.muted=muted; curAudio.playbackRate=VEL;
-    if (playing){ const want=T-e.ini; if (Math.abs(curAudio.currentTime-want)>0.3) curAudio.currentTime=want; if (curAudio.paused) curAudio.play().catch(()=>{}); }
+    if (playing){ const want=T-e.ini; if (Math.abs(curAudio.currentTime-want)>0.3) curAudio.currentTime=want; if (curAudio.paused) curAudio.play().catch(sinPermiso); }
   }
   function fmt(s){ return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'); }
   function ui(){
@@ -3336,7 +3346,7 @@ function dibujar(i){ const cp=CAPS[i], es=cp.escenas; let j=0; while(j<es.length
   $('play').onclick=()=>play(); $('start').onclick=()=>play(true);
   $('vel').onchange=e=>{ VEL=+e.target.value; e.target.blur(); draw(); };
   $('mute').onclick=()=>{ muted=!muted; draw(); };
-  const fs=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+  const fs=()=>!document.documentElement.requestFullscreen?window.open('Flujo_planeamiento.mp4'):document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
   $('full').onclick=fs;
   addEventListener('keydown',e=>{
     const k=e.key.toLowerCase();
