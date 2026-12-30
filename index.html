@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planeamiento 2026 - 2027</title>
+<meta name="claude:search" content="Presentación interactiva de cierre de año y plan de mejoras del área de planeamiento. Se recorre con las flechas, con curva de avance, cumplimiento semanal, simuladores y piloto con servicios ficticios.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B1320;--card:#121E31;--line:#23344F;--fg:#EAF1FB;--mut:#8FA3BF;--cy:#35D0E0;--am:#F2A65A;--ok:#4ADE80;--bad:#F87171}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#060B14;color:var(--fg);font-family:Inter,"Segoe UI",sans-serif}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;background:radial-gradient(1200px 600px at 80% -10%,#16294a 0,var(--bg) 60%);transform-origin:center;overflow:hidden}
+section{position:absolute;inset:0;padding:44px 64px 56px;display:none}
+section.on{display:block;animation:in .45s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.k{font:600 13px "JetBrains Mono",monospace;letter-spacing:.18em;color:var(--cy);text-transform:uppercase}
+h1{font:800 58px/1.08 Sora,sans-serif;margin:14px 0}
+h2{font:700 34px/1.15 Sora,sans-serif;margin:8px 0 22px}
+h3{font:600 18px Sora,sans-serif;margin-bottom:8px}
+p,li,td{font-size:17px;line-height:1.45}
+.mut{color:var(--mut)} .cy{color:var(--cy)} .am{color:var(--am)} .ok{color:var(--ok)} .bad{color:var(--bad)}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.big{font:800 52px/1 Sora,sans-serif}
+.num{font-family:"JetBrains Mono",monospace}
+table{width:100%;border-collapse:collapse}
+th{font:600 12px "JetBrains Mono",monospace;text-transform:uppercase;color:var(--mut);text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid #1a2942;font-size:15px}
+button{font:600 14px Inter,sans-serif;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px 16px;cursor:pointer}
+button:hover,button.sel{border-color:var(--cy);color:var(--cy)}
+.src{position:absolute;left:64px;bottom:18px;right:190px;font-size:11px;color:#5E718D}
+.src a{color:#7f96b8}
+#bar{position:absolute;left:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--cy),var(--am));transition:width .3s;z-index:5}
+#nav{position:absolute;right:18px;bottom:12px;display:flex;gap:6px;align-items:center;z-index:6}
+#nav button{padding:5px 11px}
+#notes{position:absolute;left:64px;right:64px;bottom:52px;background:#000d;border:1px solid var(--am);border-radius:12px;padding:14px 18px;font-size:15px;line-height:1.5;display:none;z-index:7}
+#notes.on{display:block}
+#index{position:absolute;inset:40px;background:#0a1220f5;border:1px solid var(--line);border-radius:16px;padding:24px;display:none;z-index:8;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start}
+#index.on{display:grid}
+#index button{text-align:left}
+.bar{display:flex;align-items:flex-end;gap:12px;height:300px;border-bottom:1px solid var(--line);position:relative}
+.bar>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.bar i{display:block;width:100%;border-radius:8px 8px 0 0;background:#33486b;height:0;transition:height .8s cubic-bezier(.2,.8,.2,1)}
+.bar b{font:600 15px "JetBrains Mono",monospace;margin-bottom:5px}
+.lab{display:flex;gap:12px;margin-top:8px}.lab span{flex:1;text-align:center;font:12px "JetBrains Mono",monospace;color:var(--mut)}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:13px;margin:3px 4px 0 0}
+.flow{display:flex;gap:8px;align-items:stretch}
+.flow button{flex:1;padding:14px 8px;line-height:1.35}
+.tl{border-left:2px solid var(--line);margin-left:8px;padding-left:22px}
+.tl div{position:relative;padding:0 0 12px;font-size:15px}
+.tl div:before{content:"";position:absolute;left:-29px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--am)}
+.sw{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:9px;text-align:left;padding:12px 16px}
+.sw em{font-style:normal;font-family:"JetBrains Mono",monospace}
+.sw.y{border-color:var(--ok)} .sw.y em{color:var(--ok)} .sw.n em{color:var(--bad)}
+.task{padding:10px 14px;border-radius:10px;border:1px solid var(--line);margin-bottom:8px;display:flex;justify-content:space-between;transition:.4s;font-size:15px}
+.task.fall{border-color:var(--bad);color:var(--bad);transform:translateX(18px);opacity:.75}
+canvas{display:block}
+input[type=range]{width:100%;accent-color:var(--cy)}
+section[data-e]::after{position:absolute;right:64px;top:40px;font:600 12px "JetBrains Mono",monospace;letter-spacing:.12em;border:1px solid;border-radius:99px;padding:4px 12px}
+section[data-e="1"]::after{content:"PARTE 1 · AUDITORÍA PS-108 FASE 2";color:var(--ok)}section[data-e="2"]::after{content:"PARTE 2 · PROPUESTA 2027";color:var(--cy)}
+.fic{position:absolute;right:330px;top:40px;font:600 12px "JetBrains Mono",monospace;letter-spacing:.08em;border:1px solid var(--am);color:var(--am);border-radius:99px;padding:4px 12px}
+.lk{display:inline-block;font:600 14px Inter,"Segoe UI",sans-serif;color:var(--cy);border:1px solid var(--cy);border-radius:10px;padding:8px 14px;text-decoration:none;margin-right:10px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px}
+.mini td{padding:5px 8px;font-size:14px}.mini th{padding:6px 8px}
+.marco{width:100%;border:1px solid var(--line);border-radius:12px;background:#0B1320}
+.hm td{text-align:center;font:600 14px "JetBrains Mono",monospace;padding:7px 4px}.hm td:first-child{text-align:left;font:15px Inter,"Segoe UI",sans-serif}
+#dbody td,#dbody th{font-size:14px;padding:6px}.cel{cursor:pointer;text-align:center;border-radius:6px}.cel.r{background:#F8717133;color:var(--bad)}.cel.g{color:var(--ok)}
+#dexp p{font-size:16px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<section data-t="Portada">
+<div class="k">PROMCOSER · Área de Planeamiento · Cierre 2026</div>
+<h1 style="margin-top:44px;font-size:52px">Informe anual de Planeamiento 2026</h1>
+<p class="mut" style="font-size:22px">De programar a prometer y cumplir. El informe tiene dos partes:</p>
+<div class="grid g2" style="margin-top:26px">
+<div class="card" id="irp1" style="border-color:var(--ok);padding:28px 30px;cursor:pointer"><div class="k" style="color:var(--ok);font-size:18px">Parte 1</div><h2 style="margin:12px 0 12px;font-size:32px">Auditoría al servicio PS-108 Fase 2</h2><p style="font-size:19px">Lo que se hizo, con datos reales: qué resultó, qué falló y por qué. El control de 6 semanas empezó el 16.11.2026, solo en este servicio.</p></div>
+<div class="card" id="irp2" style="border-color:var(--cy);padding:28px 30px;cursor:pointer"><div class="k" style="font-size:18px">Parte 2</div><h2 style="margin:12px 0 12px;font-size:32px">Propuesta de mejora para el año 2027</h2><p style="font-size:19px">Lo que se hará: un mismo flujo para todos los servicios, de la adjudicación al reporte a gerencia. Se muestra con 10 servicios ficticios.</p></div></div>
+<div style="margin-top:28px"><button id="verv" style="font:700 20px Inter,'Segoe UI',sans-serif;background:var(--cy);color:#06121c;border:0;border-radius:12px;padding:16px 28px;cursor:pointer">▶ Ver video de propuesta 2027</button></div>
+<div class="src">Teclas: → avanzar · ← volver · I índice · F pantalla completa</div>
+
+</section>
+
+<section data-e="1" data-t="Parte 1: auditoría PS-108">
+<div style="margin-top:80px"><div class="k" style="color:var(--ok);font-size:18px">Parte 1 · Lo que se hizo</div><h1 style="font-size:60px">Auditoría al servicio<br>PS-108 Fase 2</h1>
+<p class="mut" style="font-size:22px">Facilidades de Villa Fase 2 · implementado recién a fin de año (16.11.2026) y solo en este servicio · datos reales</p></div>
+<div class="grid g4" style="margin-top:60px"><div class="card"><p>1 · Congelar la línea base</p></div><div class="card"><p>2 · Mirar 6 semanas adelante</p></div><div class="card"><p>3 · Comprometer por semana y medir (PPC)</p></div><div class="card"><p>4 · Registrar por qué no se cumplió</p></div></div></section>
+
+
+
+<section data-e="1" data-t="La foto del año">
+<div class="k">La foto del año</div><h2>Vendimos. Ejecutar al mismo ritmo es el reto.</h2>
+<div class="grid g2" style="height:320px">
+<div class="card" style="border-color:var(--ok)"><h3>Ventas</h3><div class="big ok" style="margin:40px 0 18px">Meta cumplida ✓</div><p class="mut">Más servicios adjudicados y en cartera para 2027.</p></div>
+<div class="card" style="border-color:var(--am)"><h3>Ejecución en campo</h3><div class="big am" style="margin:40px 0 18px">No creció igual</div><p class="mut">Se ve en Facilidades de Villa Fase 2 (PS-108), el servicio auditado en esta parte.</p></div>
+</div>
+<div class="card" style="margin-top:18px"><p style="font-size:20px">La brecha no empieza en campo: empieza en <b class="cy">lo que no está listo antes de programar</b>.</p></div>
+
+</section>
+
+<section data-e="1" data-t="Qué logramos en 2026">
+<div class="k">Cumplimiento de objetivos</div><h2>Lo que Planeamiento dejó instalado en 2026</h2>
+<table><tr><th>Objetivo</th><th>Qué existe hoy</th><th>Estado</th></tr>
+<tr><td>Programar por semana con horizonte</td><td>6WLA + programación semanal en PS-108, desde el 16.11</td><td class="ok">Piloto funcionando</td></tr>
+<tr><td>Medir el cumplimiento</td><td>PPC semanal, por entregable y registro de restricciones</td><td class="ok">6 semanas medidas</td></tr>
+<tr><td>Controlar el avance</td><td>Línea base congelada, curva S programado vs real</td><td class="ok">PS-108</td></tr>
+
+<tr><td>Ordenar la información</td><td>WhatsApp y correos organizados por servicio con apoyo de IA</td><td class="ok">En uso</td></tr>
+<tr><td>Saber por qué no se cumple</td><td>Registro de causas de las 81 tareas no cumplidas, con su evidencia</td><td class="ok">Hecho al cierre</td></tr>
+<tr><td>Aplicarlo a todos los servicios</td><td>Hoy solo PS-108 tiene la cadena completa</td><td class="bad">Pendiente 2027</td></tr>
+</table>
+
+</section>
+
+<section data-e="1" data-t="Fase 2: curva S">
+<div class="k">PS-108 · Facilidades de Villa Fase 2</div><h2>Programado contra real (pasa el mouse por la curva)</h2>
+<div style="display:flex;gap:18px">
+<div class="card" style="width:840px;padding:12px"><svg id="scurve" width="815" height="400"></svg></div>
+<div style="flex:1"><div class="card" style="margin-bottom:12px"><div class="mut">Al 26.12</div><div class="big cy">65.9%</div><p>real · programado <b class="am">83.1%</b></p></div>
+<div class="card" style="margin-bottom:12px"><div class="mut">Contrato del cliente al 05.12</div><p><b class="num bad" style="font-size:30px">46%</b> real · debía 94%</p></div>
+<div class="card"><div class="mut">Término</div><p>Contractual <b>12.12</b><br>Plan vigente <b class="am">19.01.2027</b></p></div></div></div>
+<div class="src">Control de avance PS-108 26-12, hoja Curva S (100% = contractual + adicional). Programado = plan de recuperación; hasta el 28.11 incluye lo ya ejecutado.<br>Contractual: auditoría de noviembre, corte 05.12.</div>
+
+</section>
+
+<section data-e="1" data-t="Antes y después del 6WLA">
+<div class="k">¿Sirvió programar por semanas?</div><h2>Avance real ganado cada semana</h2>
+<div class="bar" id="wk"></div><div class="lab" id="wkl"></div>
+<div class="grid g3" style="margin-top:14px"><div class="card"><div class="mut">Antes (14.10–14.11), promedio repartido</div><div class="num" style="font-size:30px">3.5% <small>por semana</small></div></div>
+<div class="card" style="border-color:var(--cy)"><div class="mut">Con 6WLA + semanal (16.11–26.12)</div><div class="num cy" style="font-size:30px">8.1% <small>por semana</small></div><p style="margin-top:4px"><b>4.3%</b> sin contar módulos ni izaje</p></div>
+<div class="card" style="border-color:var(--am)"><p>Subió, pero <b class="am">no alcanzó</b>: cerramos 17.2 puntos debajo del plan de recuperación. Contra el contrato ya había atraso antes del 16.11 (−18.6 puntos al 14.11).</p></div></div>
+<div class="src">Curva S, control 26-12. Incluye suministro, traslado e izaje de módulos (peso alto en S4, S5 y S6): no todo el salto se debe al método. Contrato: auditoría de noviembre.</div>
+
+</section>
+
+<section data-e="1" data-t="PPC semanal">
+<div class="k">PPC: porcentaje de plan cumplido</div><h2>De cada 10 tareas prometidas, cumplimos 6</h2>
+<div class="bar" id="ppc"></div><div class="lab" id="ppcl"></div>
+<div class="grid g3" style="margin-top:14px"><div class="card"><div class="mut">Acumulado S1–S6</div><div class="num am" style="font-size:30px">59% <small>118 de 200</small></div></div>
+<div class="card"><p>Referencia: equipos maduros sostienen <b class="cy">75–85%</b>; menos de 60% indica que no se está liberando el trabajo.</p></div>
+<div class="card"><p><b class="am">81 tareas no se cumplieron.</b> Se revisó una por una; las láminas que siguen dicen por qué.</p></div></div>
+<div class="src">Hoja PPC, control 26-12. Referencia de rango: <a href="https://visilean.com/lean-construction/last-planner-system" target="_blank">VisiLean, Last Planner System</a> (guía de proveedor).</div>
+
+</section>
+
+<section data-e="1" data-t="Avance por entregable">
+<div class="k">PS-108 · corte 26.12.2026, último avance cargado</div><h2 style="margin-bottom:12px">Avance de cada entregable: el servicio va 65.9 % de 83.1 %</h2>
+<div class="grid g2" style="gap:36px"><div><div class="mut" style="display:grid;grid-template-columns:205px 1fr 56px 62px;gap:10px;font-size:13px;height:24px"><span>Entregable</span><span></span><span style="text-align:right">Real</span><span style="text-align:right">Debía</span></div><div style="display:grid;grid-template-columns:205px 1fr 56px 62px;gap:10px;align-items:center;height:48px;border-bottom:1px solid var(--line)"><span style="font-size:15px">Módulos SSHH (2)</span><span style="position:relative;height:16px;border-radius:8px;background:#23344F"><i style="position:absolute;inset:0 auto 0 0;width:100.0%;border-radius:8px;background:#4ADE80"></i><i style="position:absolute;top:-5px;height:26px;width:3px;left:calc(100.0% - 3px);background:#EAF1FB"></i></span><b class="num" style="text-align:right;font-size:19px;color:#4ADE80">100%</b><span class="num mut" style="text-align:right;font-size:14px">100%</span></div><div style="display:grid;grid-template-columns:205px 1fr 56px 62px;gap:10px;align-items:center;height:48px;border-bottom:1px solid var(--line)"><span style="font-size:15px">Cerco del pozo séptico</span><span style="position:relative;height:16px;border-radius:8px;background:#23344F"><i style="position:absolute;inset:0 auto 0 0;width:98.3%;border-radius:8px;background:#4ADE80"></i><i style="position:absolute;top:-5px;height:26px;width:3px;left:calc(100.0% - 3px);background:#EAF1FB"></i></span><b class="num" style="text-align:right;font-size:19px;color:#4ADE80">98%</b><span class="num mut" style="text-align:right;font-size:14px">100%</span></div><div style="display:grid;grid-template-columns:205px 1fr 56px 62px;gap:10px;align-items:center;height:48px;border-bottom:1px solid var(--line)"><span style="font-size:15px">Pozo séptico</span><span style="position:relative;height:16px;border-radius:8px;background:#23344F"><i style="position:absolute;inset:0 auto 0 0;width:95.3%;border-radius:8px;background:#4ADE80"></i><i style="position:absolute;top:-5px;height:26px;width:3px;left:calc(100.0% - 3px);background:#EAF1FB"></i></span><b class="num" style="text-align:right;font-size:19px;color:#4ADE80">95%</b><span class="num mut" style="text-align:right;font-size:14px">100%</span></div><div style="display:grid;grid-template-columns:205px 1fr 56px 62px;gap:10px;align-items:center;height:48px;border-bottom:1px solid var(--line)"><span style="font-size:15px">Tanque elevado 10 000 L*</span><span style="position:relative;height:16px;border-radius:8px;background:#23344F"><i style="position:absolute;inset:0 auto 0 0;width:89.7%;border-radius:8px;background:#F2A65A"></i><i style="position:absolute;top:-5px;height:26px;width:3px;left:calc(99.6% - 3px);background:#EAF1FB"></i></span><b class="num" style="text-align:right;font-size:19px;color:#F2A65A">90%</b><span class="num mut" style="text-align:right;font-size:14px">100%</span></div><div style="display:grid;grid-template-columns:205px 1fr 56px 62px;gap:10px;align-items:center;height:48px;border-bottom:1px solid var(--line)"><span style="font-size:15px">Pintado de contenedores</span><span style="position:relative;height:16px;border-radius:8px;background:#23344F"><i style="position:absolute;inset:0 auto 0 0;width:79.0%;border-radius:8px;background:#F2A65A"></i><i style="position:absolute;top:-5px;height:26px;width:3px;left:calc(100.0% - 3px);background:#EAF1FB"></i></span><b class="num" style="text-align:right;font-size:19px;color:#F2A65A">79%</b><span class="num mut" style="text-align:right;font-size:14px">100%</span></div><div style="display:grid;grid-template-columns:205px 1fr 56px 62px;gap:10px;align-items:center;height:48px;border-bottom:1px solid var(--line)"><span style="font-size:15px">Kitchenette y oficina 1</span><span style="position:relative;height:16px;border-radius:8px;background:#23344F"><i style="position:absolute;inset:0 auto 0 0;width:67.0%;border-radius:8px;background:#F87171"></i><i style="position:absolute;top:-5px;height:26px;width:3px;left:calc(100.0% - 3px);background:#EAF1FB"></i></span><b class="num" style="text-align:right;font-size:19px;color:#F87171">67%</b><span class="num mut" style="text-align:right;font-size:14px">100%</span></div><div style="display:grid;grid-template-columns:205px 1fr 56px 62px;gap:10px;align-items:center;height:48px;border-bottom:1px solid var(--line)"><span style="font-size:15px">Oficinas 2 y 3</span><span style="position:relative;height:16px;border-radius:8px;background:#23344F"><i style="position:absolute;inset:0 auto 0 0;width:64.0%;border-radius:8px;background:#4ADE80"></i><i style="position:absolute;top:-5px;height:26px;width:3px;left:calc(64.9% - 3px);background:#EAF1FB"></i></span><b class="num" style="text-align:right;font-size:19px;color:#4ADE80">64%</b><span class="num mut" style="text-align:right;font-size:14px">65%</span></div><div style="display:grid;grid-template-columns:205px 1fr 56px 62px;gap:10px;align-items:center;height:48px;border-bottom:1px solid var(--line)"><span style="font-size:15px">Redes de agua y desagüe</span><span style="position:relative;height:16px;border-radius:8px;background:#23344F"><i style="position:absolute;inset:0 auto 0 0;width:61.0%;border-radius:8px;background:#F87171"></i><i style="position:absolute;top:-5px;height:26px;width:3px;left:calc(100.0% - 3px);background:#EAF1FB"></i></span><b class="num" style="text-align:right;font-size:19px;color:#F87171">61%</b><span class="num mut" style="text-align:right;font-size:14px">100%</span></div><div style="display:grid;grid-template-columns:205px 1fr 56px 62px;gap:10px;align-items:center;height:48px;border-bottom:1px solid var(--line)"><span style="font-size:15px">Pérgola con bancas</span><span style="position:relative;height:16px;border-radius:8px;background:#23344F"><i style="position:absolute;inset:0 auto 0 0;width:51.4%;border-radius:8px;background:#F87171"></i><i style="position:absolute;top:-5px;height:26px;width:3px;left:calc(100.0% - 3px);background:#EAF1FB"></i></span><b class="num" style="text-align:right;font-size:19px;color:#F87171">51%</b><span class="num mut" style="text-align:right;font-size:14px">100%</span></div></div><div><div class="mut" style="display:grid;grid-template-columns:205px 1fr 56px 62px;gap:10px;font-size:13px;height:24px"><span>Entregable</span><span></span><span style="text-align:right">Real</span><span style="text-align:right">Debía</span></div><div style="display:grid;grid-template-columns:205px 1fr 56px 62px;gap:10px;align-items:center;height:48px;border-bottom:1px solid var(--line)"><span style="font-size:15px">Acometida eléctrica</span><span style="position:relative;height:16px;border-radius:8px;background:#23344F"><i style="position:absolute;inset:0 auto 0 0;width:49.0%;border-radius:8px;background:#F87171"></i><i style="position:absolute;top:-5px;height:26px;width:3px;left:calc(79.6% - 3px);background:#EAF1FB"></i></span><b class="num" style="text-align:right;font-size:19px;color:#F87171">49%</b><span class="num mut" style="text-align:right;font-size:14px">80%</span></div><div style="display:grid;grid-template-columns:205px 1fr 56px 62px;gap:10px;align-items:center;height:48px;border-bottom:1px solid var(--line)"><span style="font-size:15px">Oficina 4</span><span style="position:relative;height:16px;border-radius:8px;background:#23344F"><i style="position:absolute;inset:0 auto 0 0;width:45.1%;border-radius:8px;background:#4ADE80"></i><i style="position:absolute;top:-5px;height:26px;width:3px;left:calc(36.7% - 3px);background:#EAF1FB"></i></span><b class="num" style="text-align:right;font-size:19px;color:#4ADE80">45%</b><span class="num mut" style="text-align:right;font-size:14px">37%</span></div><div style="display:grid;grid-template-columns:205px 1fr 56px 62px;gap:10px;align-items:center;height:48px;border-bottom:1px solid var(--line)"><span style="font-size:15px">Plazuela</span><span style="position:relative;height:16px;border-radius:8px;background:#23344F"><i style="position:absolute;inset:0 auto 0 0;width:31.6%;border-radius:8px;background:#F87171"></i><i style="position:absolute;top:-5px;height:26px;width:3px;left:calc(76.0% - 3px);background:#EAF1FB"></i></span><b class="num" style="text-align:right;font-size:19px;color:#F87171">32%</b><span class="num mut" style="text-align:right;font-size:14px">76%</span></div><div style="display:grid;grid-template-columns:205px 1fr 56px 62px;gap:10px;align-items:center;height:48px;border-bottom:1px solid var(--line)"><span style="font-size:15px">Estacionamientos</span><span style="position:relative;height:16px;border-radius:8px;background:#23344F"><i style="position:absolute;inset:0 auto 0 0;width:21.5%;border-radius:8px;background:#F87171"></i><i style="position:absolute;top:-5px;height:26px;width:3px;left:calc(100.0% - 3px);background:#EAF1FB"></i></span><b class="num" style="text-align:right;font-size:19px;color:#F87171">22%</b><span class="num mut" style="text-align:right;font-size:14px">100%</span></div><div style="display:grid;grid-template-columns:205px 1fr 56px 62px;gap:10px;align-items:center;height:48px;border-bottom:1px solid var(--line)"><span style="font-size:15px">Oficinas 5 y 6</span><span style="position:relative;height:16px;border-radius:8px;background:#23344F"><i style="position:absolute;inset:0 auto 0 0;width:18.5%;border-radius:8px;background:#4ADE80"></i><i style="position:absolute;top:-5px;height:26px;width:3px;left:calc(14.9% - 3px);background:#EAF1FB"></i></span><b class="num" style="text-align:right;font-size:19px;color:#4ADE80">18%</b><span class="num mut" style="text-align:right;font-size:14px">15%</span></div><div style="display:grid;grid-template-columns:205px 1fr 56px 62px;gap:10px;align-items:center;height:48px;border-bottom:1px solid var(--line)"><span style="font-size:15px">Batería de residuos</span><span style="position:relative;height:16px;border-radius:8px;background:#23344F"><i style="position:absolute;inset:0 auto 0 0;width:13.1%;border-radius:8px;background:#F87171"></i><i style="position:absolute;top:-5px;height:26px;width:3px;left:calc(100.0% - 3px);background:#EAF1FB"></i></span><b class="num" style="text-align:right;font-size:19px;color:#F87171">13%</b><span class="num mut" style="text-align:right;font-size:14px">100%</span></div><div style="display:grid;grid-template-columns:205px 1fr 56px 62px;gap:10px;align-items:center;height:48px;border-bottom:1px solid var(--line)"><span style="font-size:15px">Puesta a tierra</span><span style="position:relative;height:16px;border-radius:8px;background:#23344F"><i style="position:absolute;inset:0 auto 0 0;width:0.0%;border-radius:8px;background:#F87171"></i><i style="position:absolute;top:-5px;height:26px;width:3px;left:calc(100.0% - 3px);background:#EAF1FB"></i></span><b class="num" style="text-align:right;font-size:19px;color:#F87171">0%</b><span class="num mut" style="text-align:right;font-size:14px">100%</span></div><div style="display:grid;grid-template-columns:205px 1fr 56px 62px;gap:10px;align-items:center;height:48px;border-bottom:1px solid var(--line)"><span style="font-size:15px">Accesos peatonales</span><span style="position:relative;height:16px;border-radius:8px;background:#23344F"><i style="position:absolute;inset:0 auto 0 0;width:0.0%;border-radius:8px;background:#F87171"></i><i style="position:absolute;top:-5px;height:26px;width:3px;left:calc(60.7% - 3px);background:#EAF1FB"></i></span><b class="num" style="text-align:right;font-size:19px;color:#F87171">0%</b><span class="num mut" style="text-align:right;font-size:14px">61%</span></div><div style="display:grid;grid-template-columns:205px 1fr 56px 62px;gap:10px;align-items:center;height:48px;border-bottom:1px solid var(--line)"><span style="font-size:15px">Generales</span><span style="position:relative;height:16px;border-radius:8px;background:#23344F"><i style="position:absolute;inset:0 auto 0 0;width:65.5%;border-radius:8px;background:#F2A65A"></i><i style="position:absolute;top:-5px;height:26px;width:3px;left:calc(74.0% - 3px);background:#EAF1FB"></i></span><b class="num" style="text-align:right;font-size:19px;color:#F2A65A">65%</b><span class="num mut" style="text-align:right;font-size:14px">74%</span></div></div></div>
+<div class="src">Barra: avance real. Raya blanca: lo programado a la fecha. Rojo: más de 25 puntos por debajo. *El tanque está comprado y fabricado; falta el montaje.</div>
+
+</section>
+
+<section data-e="1" data-t="Causas en porcentaje">
+<div class="k">Causas · semanas 1 a 6 · 81 tareas no cumplidas</div><h2 style="margin-bottom:12px">Lo que más dañó el avance: materiales que no llegaron</h2>
+<div style="display:grid;grid-template-columns:878px 1fr;gap:24px"><div><div class="mut" style="display:grid;grid-template-columns:315px 235px 300px;gap:14px;font-size:14px;height:26px"><span>Causa</span><span>% del avance perdido</span><span>% de las tareas no cumplidas</span></div><div style="display:grid;grid-template-columns:315px 235px 300px;gap:14px;align-items:center;height:56px;border-bottom:1px solid var(--line)"><span style="font-size:17px">Materiales que no llegaron</span><span style="display:flex;align-items:center;gap:8px"><i style="height:20px;width:139px;background:#F87171;border-radius:5px;opacity:1"></i><b class="num" style="font-size:17px">26.2%</b></span><span style="display:flex;align-items:center;gap:8px"><i style="height:20px;width:170px;background:#F87171;border-radius:5px;opacity:1"></i><b class="num" style="font-size:17px">32.1%</b><span class=mut style=font-size:13px>26 tareas</span></span></div><div style="display:grid;grid-template-columns:315px 235px 300px;gap:14px;align-items:center;height:56px;border-bottom:1px solid var(--line)"><span style="font-size:17px">Planos y definiciones</span><span style="display:flex;align-items:center;gap:8px"><i style="height:20px;width:135px;background:#F87171;border-radius:5px;opacity:1"></i><b class="num" style="font-size:17px">25.5%</b></span><span style="display:flex;align-items:center;gap:8px"><i style="height:20px;width:131px;background:#F87171;border-radius:5px;opacity:1"></i><b class="num" style="font-size:17px">24.7%</b><span class=mut style=font-size:13px>20 tareas</span></span></div><div style="display:grid;grid-template-columns:315px 235px 300px;gap:14px;align-items:center;height:56px;border-bottom:1px solid var(--line)"><span style="font-size:17px">Equipo de izaje</span><span style="display:flex;align-items:center;gap:8px"><i style="height:20px;width:89px;background:#F2A65A;border-radius:5px;opacity:1"></i><b class="num" style="font-size:17px">16.8%</b></span><span style="display:flex;align-items:center;gap:8px"><i style="height:20px;width:85px;background:#F2A65A;border-radius:5px;opacity:1"></i><b class="num" style="font-size:17px">16.0%</b><span class=mut style=font-size:13px>13 tareas</span></span></div><div style="display:grid;grid-template-columns:315px 235px 300px;gap:14px;align-items:center;height:56px;border-bottom:1px solid var(--line)"><span style="font-size:17px">Retroexcavadora, minicargador y operador</span><span style="display:flex;align-items:center;gap:8px"><i style="height:20px;width:69px;background:#F2A65A;border-radius:5px;opacity:1"></i><b class="num" style="font-size:17px">13.1%</b></span><span style="display:flex;align-items:center;gap:8px"><i style="height:20px;width:52px;background:#F2A65A;border-radius:5px;opacity:1"></i><b class="num" style="font-size:17px">9.9%</b><span class=mut style=font-size:13px>8 tareas</span></span></div><div style="display:grid;grid-template-columns:315px 235px 300px;gap:14px;align-items:center;height:56px;border-bottom:1px solid var(--line)"><span style="font-size:17px">Entrega de módulos</span><span style="display:flex;align-items:center;gap:8px"><i style="height:20px;width:68px;background:#F2A65A;border-radius:5px;opacity:1"></i><b class="num" style="font-size:17px">12.9%</b></span><span style="display:flex;align-items:center;gap:8px"><i style="height:20px;width:46px;background:#F2A65A;border-radius:5px;opacity:1"></i><b class="num" style="font-size:17px">8.6%</b><span class=mut style=font-size:13px>7 tareas</span></span></div><div style="display:grid;grid-template-columns:315px 235px 300px;gap:14px;align-items:center;height:56px;border-bottom:1px solid var(--line)"><span style="font-size:17px">Sin causa comprobada</span><span style="display:flex;align-items:center;gap:8px"><i style="height:20px;width:27px;background:#8FA3BF;border-radius:5px;opacity:1"></i><b class="num" style="font-size:17px">5.0%</b></span><span style="display:flex;align-items:center;gap:8px"><i style="height:20px;width:20px;background:#8FA3BF;border-radius:5px;opacity:1"></i><b class="num" style="font-size:17px">3.7%</b><span class=mut style=font-size:13px>3 tareas</span></span></div><div style="display:grid;grid-template-columns:315px 235px 300px;gap:14px;align-items:center;height:56px;border-bottom:1px solid var(--line)"><span style="font-size:17px">Actividad previa sin terminar</span><span style="display:flex;align-items:center;gap:8px"><i style="height:20px;width:3px;background:#8FA3BF;border-radius:5px;opacity:1"></i><b class="num" style="font-size:17px">0.5%</b></span><span style="display:flex;align-items:center;gap:8px"><i style="height:20px;width:13px;background:#8FA3BF;border-radius:5px;opacity:1"></i><b class="num" style="font-size:17px">2.5%</b><span class=mut style=font-size:13px>2 tareas</span></span></div><div style="display:grid;grid-template-columns:315px 235px 300px;gap:14px;align-items:center;height:56px;border-bottom:1px solid var(--line)"><span style="font-size:17px">Clima</span><span style="display:flex;align-items:center;gap:8px"><i style="height:20px;width:0px;background:#8FA3BF;border-radius:5px;opacity:0"></i><b class="num" style="font-size:17px">0.0%</b></span><span style="display:flex;align-items:center;gap:8px"><i style="height:20px;width:13px;background:#8FA3BF;border-radius:5px;opacity:1"></i><b class="num" style="font-size:17px">2.5%</b><span class=mut style=font-size:13px>2 tareas</span></span></div></div>
+<div><div class="card" style="border-color:var(--bad);margin-bottom:12px"><div class="big bad" style="font-size:44px">52%</div><p>del avance perdido viene de <b>materiales y planos</b>.</p></div>
+<div class="card" style="border-color:var(--am)"><div class="big am" style="font-size:44px">30%</div><p>viene de <b>equipos</b>: disponibilidad, operador y habilitación.</p></div></div></div>
+<div class="src">Registro armado con el control de avance, WhatsApp y correo: 78 tareas con evidencia y 3 por confirmar. . Avance perdido: lo programado al 26.12 y no ejecutado.</div>
+
+</section>
+
+<section data-e="1" data-t="Qué pasó cada semana">
+<div class="k">Del PPC a la causa</div><h2 style="margin-bottom:12px">Qué frenó cada semana</h2>
+<table class="mini"><tr><th>Semana</th><th>PPC</th><th>No cumplidas</th><th>Causa principal</th><th>Qué pasó</th></tr><tr style="height:70px"><td><b>S1</b> <span class="mut">21.11</span></td><td class="num" style="color:#F2A65A"><b>78%</b></td><td class="num">2</td><td><b class="am">Materiales que no llegaron<br>Planos y definiciones</b> <span class="mut num">1 c/u</span></td><td>Los dados del cerco llegaron una semana después; los planos del tanque salieron el 30.11.</td></tr><tr style="height:70px"><td><b>S2</b> <span class="mut">28.11</span></td><td class="num" style="color:#F87171"><b>50%</b></td><td class="num">3</td><td><b class="am">Planos y definiciones<br>Materiales que no llegaron<br>Entrega de módulos</b> <span class="mut num">1 c/u</span></td><td>El sardinel del pozo no tenía plano; el vaso de geomembrana no estaba fabricado; módulos postergados.</td></tr><tr style="height:70px"><td><b>S3</b> <span class="mut">05.12</span></td><td class="num" style="color:#F2A65A"><b>71%</b></td><td class="num">20</td><td><b class="am">Retroexcavadora, minicargador y operador</b> <span class="mut num">7</span></td><td>Sin operador de retroexcavadora desde el 30.11: plazuela y puesta a tierra quedaron sin iniciar.</td></tr><tr style="height:70px"><td><b>S4</b> <span class="mut">12.12</span></td><td class="num" style="color:#F87171"><b>44%</b></td><td class="num">10</td><td><b class="am">Materiales que no llegaron</b> <span class="mut num">9</span></td><td>Polylock y mezcladora se enviaron el 17.12; topes y arcos sin trasladar; seguro del minicargador vencido.</td></tr><tr style="height:70px"><td><b>S5</b> <span class="mut">19.12</span></td><td class="num" style="color:#F87171"><b>49%</b></td><td class="num">36</td><td><b class="am">Equipo de izaje</b> <span class="mut num">13</span></td><td>El equipo de izaje se requería el 19.12 y quedó habilitado el 23.12; plazuela y pozo a tierra sin plano aprobado ni cotas.</td></tr><tr style="height:70px"><td><b>S6</b> <span class="mut">26.12</span></td><td class="num" style="color:#F87171"><b>58%</b></td><td class="num">10</td><td><b class="am">Materiales que no llegaron</b> <span class="mut num">4</span></td><td>Platinas, geomembrana y aluzinc subieron el 21.12; la supervisión observó la posición de los módulos; viento.</td></tr></table>
+<div class="src">Fechas tomadas del control, WhatsApp y correo. En la semana 3 hay una tarea sin marcar.</div>
+
+</section>
+
+<section data-e="1" data-t="Las 3 llaves del arranque">
+<div class="k">El origen: el inicio</div><h2>Tres llaves que deben estar antes de programar</h2>
+<div class="grid g3">
+<div class="card"><h3 class="ok">1 · Seguridad</h3><p>La documentación se cumple, pero hay que revisar <b>qué tan a tiempo y completa</b>.</p><p class="mut" style="margin-top:14px">Evidencia: el 12.10 se avisó que el inicio se retrasaba por requisitos documentarios; el 25–26.12 el equipo de izaje dependía de PETS y AIT por aprobar.</p></div>
+<div class="card"><h3 class="am">2 · Ingeniería</h3><p>Los planos deben estar <b>antes</b> de fabricar.</p><table style="margin-top:12px"><tr><td>Soporte de tanque</td><td class="num am">35 días tarde</td></tr><tr><td>Distribución de módulos</td><td class="num am">29 días tarde</td></tr><tr><td>Mobiliario</td><td class="num am">35 días tarde</td></tr></table></div>
+<div class="card" style="border-color:var(--bad)"><h3 class="bad">3 · Suministro</h3><p>Hemos programado <b>suponiendo</b> que el material llega. Si no llega, se cae la semana.</p><table style="margin-top:12px"><tr><td>Acero estructural</td><td class="num bad">27 días</td></tr><tr><td>PVC y tanque 5 000 L</td><td class="num bad">21 días</td></tr><tr><td>Anclajes de pedestal</td><td class="num bad">13 días</td></tr></table></div>
+</div>
+<div class="card" style="margin-top:18px"><p style="font-size:19px">Si un requerimiento tarda 3 semanas, mirar solo la semana siguiente es llegar tarde. <b class="cy">Por eso el horizonte de 6 semanas.</b></p></div>
+<div class="src">Auditoría PS-108 de noviembre (RQ y planos; "tarde" = contra fecha contractual menos 2 días) y hoja Restricciones.</div>
+
+</section>
+
+<section data-e="1" data-t="Gestión del cambio">
+<div class="k">Caso real: platinas de la geomembrana</div><h2>La orden de cambio hoy no se hace. Debemos hacerla.</h2>
+<div class="grid g2">
+<div><h3 class="bad" style="margin-bottom:8px">Lo que pasa hoy: se decide por mensajes</h3><div class="tl">
+<div><b class="num">08.12</b> La platina no estaba considerada en los costos (≈18 m por módulo).</div>
+<div><b class="num">15.12</b> Se decide continuar con platina.</div>
+<div><b class="num">16–22.12</b> Arenado, pintura y traslado dependen de camión disponible.</div>
+<div><b class="num">23.12</b> Aún sin instalar.</div>
+<div><b class="num">26.12</b> Se comenta que el cliente la quiere en otra posición.</div>
+<div><b class="num">28.12</b> Se pide definir por correo dónde va, para evitar más observaciones.</div></div></div>
+<div><h3 class="am" style="margin-bottom:8px">Lo que debemos hacer: ningún cambio sin orden</h3>
+<div class="card" style="margin-bottom:8px">1 · <b class="cy">Registrar</b> el cambio: qué, quién lo pide, por qué</div>
+<div class="card" style="margin-bottom:8px">2 · <b class="cy">Evaluar</b> impacto en costo, plazo, alcance y material</div>
+<div class="card" style="margin-bottom:8px">3 · <b class="cy">Aprobar por escrito</b> (cliente y jefatura)</div>
+<div class="card" style="margin-bottom:8px">4 · <b class="cy">Actualizar</b> plano, RQ y 6WLA el mismo día</div>
+<div class="card">5 · <b class="cy">Cobrar o reprogramar</b>: el cambio queda sustentado</div></div></div>
+<div class="src">Grupos de WhatsApp del servicio, 08.12 al 28.12.</div>
+
+</section>
+
+<section data-e="1" data-t="Qué mejoró y qué falta">
+<div class="k">Cierre de la parte 1</div><h2 style="margin-bottom:10px">Qué mejoró, qué falta mejorar y cómo</h2>
+<table class="mini"><tr><th style="width:165px">Tema</th><th class="ok" style="width:330px">Qué mejoró</th><th class="bad" style="width:340px">Qué falta mejorar</th><th class="cy">Cómo se corrige</th></tr>
+<tr style="height:52px"><td><b>Programación</b></td><td>Ya se mira a 6 semanas, con línea base y curva S</td><td>Se comprometen tareas que aún no están listas</td><td>Solo entra a la semana lo que tiene todo listo</td></tr><tr style="height:52px"><td><b>Avance semanal</b></td><td>De 3.5 % a 8.1 % por semana (4.3 % sin módulos ni izaje)</td><td>Cerramos 17.2 puntos debajo del plan de recuperación</td><td>Decidir cada semana qué se recupera y con quién</td></tr><tr style="height:52px"><td><b>Cumplimiento (PPC)</b></td><td>Se mide cada semana: 118 de 200 tareas</td><td>59 %; el rango sano es 75 a 85 %</td><td>Menos tareas comprometidas y todas listas</td></tr><tr style="height:52px"><td><b>Restricciones</b></td><td>Se registran: 19 anotadas, 14 levantadas</td><td>8 de 12 con fecha se levantaron tarde; 5 siguen abiertas</td><td>Responsable, fecha y revisión semanal</td></tr><tr style="height:52px"><td><b>Materiales</b></td><td>Requerimientos y fechas ordenados por servicio</td><td>Primera causa: 26 % del avance perdido</td><td>Pedir desde las 6 semanas, con fecha de llegada comprometida</td></tr><tr style="height:52px"><td><b>Planos</b></td><td>Se sabe qué plano frena qué tarea</td><td>Segunda causa: 26 %; se llegó a campo sin plano aprobado</td><td>Lista de planos con fecha de aprobación del cliente</td></tr><tr style="height:52px"><td><b>Equipos</b></td><td>Se identifican los equipos que faltan</td><td>30 % del avance perdido: operador, seguro y habilitación</td><td>Reservar equipo y papeles 3 semanas antes</td></tr><tr style="height:52px"><td><b>Cambios</b></td><td>Quedan rastreados en los mensajes</td><td>No se hace orden de cambio</td><td>Orden de cambio antes de ejecutar</td></tr><tr style="height:52px"><td><b>Causas y reporte diario</b></td><td>78 de 81 causas con evidencia</td><td>Se armaron al final; el reporte diario se cortó el 06.11</td><td>Anotar la causa el día que ocurre</td></tr></table>
+</section>
+<section data-e="2" data-t="Parte 2: propuesta 2027">
+<div style="margin-top:80px"><div class="k" style="color:var(--cy);font-size:18px">Parte 2 · Lo que se hará</div><h1 style="font-size:60px">Un mismo flujo para<br>todos los servicios</h1>
+<p class="mut" style="font-size:22px">Propuesta 2027 · primero un piloto con 10 servicios ficticios, luego los servicios reales</p></div>
+<div class="grid g4" style="margin-top:50px"><div class="card"><p>1 · El flujo en video, paso a paso</p></div><div class="card"><p>2 · Piloto de 10 servicios y máster</p></div><div class="card"><p>3 · Los 12 formatos y un servicio nuevo de ejemplo</p></div><div class="card"><p>4 · Metas, hoja de ruta y lo que se necesita</p></div></div></section>
+
+<section data-e="2" data-t="El flujo en video">
+<div class="k">El flujo completo</div><h2 style="margin-bottom:10px">De la adjudicación a la reportabilidad a gerencia</h2>
+<iframe class="marco" id="flujoi" data-src="plan-2027/Flujo_planeamiento_animado.html" title="Flujo de planeamiento 2027" allow="autoplay; fullscreen" allowfullscreen style="width:1152px;height:560px;display:block;margin:0 auto;background:#060B14"></iframe>
+<div class="src"><a class="lk" style="padding:4px 10px;font-size:12px" href="plan-2027/Flujo_planeamiento_animado.html" target="_blank">Abrir en pantalla completa</a> <a class="lk" style="padding:4px 10px;font-size:12px" href="plan-2027/Flujo_planeamiento.mp4" target="_blank">Video (mp4)</a> <a class="lk" style="padding:4px 10px;font-size:12px" href="plan-2027/Flujo_planeamiento.docx" target="_blank">Versión escrita (Word)</a></div>
+</section>
+
+<section data-e="2" data-t="El flujo: 8 etapas">
+<div class="k">Plan de mejoras 2027</div><h2>El flujo en 8 etapas (toca cada una)</h2>
+<div class="flow" id="flow"></div>
+<div class="card" id="flowd" style="margin-top:20px;min-height:300px"></div>
+<div class="card" style="margin-top:14px;padding:12px 20px"><p><b class="am">Transversales en la ejecución:</b> SSOMA (charlas, permisos, inspecciones) · Oficina técnica (gestión del cambio, planos nuevos, adicionales) · Calidad (controles) · Administración (pases activos y traslado del personal a mina) · Equipos (camión baranda, volquete, retroexcavadora)</p></div>
+</section>
+
+<section data-e="2" data-t="RQ de proyecto y RQ de campo">
+<div class="k">Procura · formato 5</div><h2 style="margin-bottom:12px">Dos requerimientos distintos: el de proyecto y el de campo</h2>
+<table class="mini"><tr><th></th><th class="cy">RQ de proyecto</th><th class="am">RQ de campo</th></tr>
+<tr><td class="mut">Quién lo hace</td><td><b>Oficina técnica</b></td><td><b>Supervisión operativa</b></td></tr>
+<tr><td class="mut">Cuándo</td><td>Una vez, en la etapa 3, antes de ejecutar</td><td>Cada semana, en la etapa 5, durante la ejecución</td></tr>
+<tr><td class="mut">Qué pide</td><td>El total del material principal: geomembrana, aluzinc, puertas</td><td>Lo que usará esa semana: una parte de ese total, consumibles y herramientas</td></tr>
+<tr><td class="mut">Qué genera</td><td>Una <b>compra</b>: cotizar, comprar y llegar a almacén</td><td>Un <b>retiro</b> de almacén; el material principal no se vuelve a comprar</td></tr>
+<tr><td class="mut">Dónde se sigue</td><td>Formato 5, requerimientos máster</td><td>Formato 2 del servicio, y descuenta del total</td></tr></table>
+<div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Geomembrana: el proyecto compró 50 rollos</h3><button id="rqb">Campo pide 10</button></div>
+<div id="rqv" style="display:flex;gap:5px;margin:14px 0 12px"></div><p id="rqt" style="font-size:20px"></p></div>
+<div class="fic">DATOS FICTICIOS</div></section>
+
+<section data-e="2" data-t="Calidad por servicio">
+<div class="k">Formato 8 · transversal durante la ejecución</div><h2 style="margin-bottom:12px">Planeamiento identifica el servicio; Calidad define sus controles</h2>
+<div class="grid" style="grid-template-columns:1.25fr 1fr;gap:18px"><div class="card"><h3 class="cy" style="margin-bottom:8px">1 · Qué servicios lo llevan</h3><table class="mini"><tr><th>Servicio</th><th>¿Lleva?</th><th>Controles</th><th>Conformes</th><th>Observados</th></tr><tr><td>Cobertizo de taller de neumáticos</td><td class="num">Sí</td><td class="num">4</td><td class="num">0</td><td class="num">0</td></tr><tr><td>Losa de patio de maniobras</td><td class="num">Sí</td><td class="num">4</td><td class="num">0</td><td class="num">0</td></tr><tr><td>Cerco de estación de bombeo</td><td class="num">No</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr><tr><td>Pasarela de faja transportadora</td><td class="num">Sí</td><td class="num">4</td><td class="num">0</td><td class="num">0</td></tr><tr><td>Poza con geomembrana</td><td class="num">Sí</td><td class="num">4</td><td class="num">0</td><td class="num">0</td></tr><tr><td>Alumbrado de vía de servicio</td><td class="num">No</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr><tr><td>Ampliación de comedor</td><td class="num">Sí</td><td class="num">5</td><td class="num">2</td><td class="num">0</td></tr><tr><td>Muro de contención</td><td class="num">Sí</td><td class="num">5</td><td class="num">3</td><td class="num">0</td></tr><tr><td>Canaletas y alcantarillas</td><td class="num">Sí</td><td class="num">4</td><td class="num">1</td><td class="num">2</td></tr><tr><td>Pintado de tanques de agua</td><td class="num">Sí</td><td class="num">4</td><td class="num">2</td><td class="num">0</td></tr></table></div>
+<div><div class="card" style="margin-bottom:14px"><h3 class="cy" style="margin-bottom:8px">2 · Sus controles: Ampliación de comedor de campamento</h3><table class="mini"><tr><th>Control</th><th>Fecha</th><th>Estado</th></tr><tr><td>Resistencia del concreto en losa</td><td class="num">30.01</td><td style="color:#4ADE80">Conforme</td></tr><tr><td>Certificados de estructura y paneles</td><td class="num">13.02</td><td style="color:#4ADE80">Conforme</td></tr><tr><td>Verticalidad y torque de estructura</td><td class="num">27.02</td><td style="color:#35D0E0">En curso</td></tr><tr><td>Pruebas eléctricas</td><td class="num">13.03</td><td style="color:#35D0E0">En curso</td></tr><tr><td>Pruebas de agua y desagüe</td><td class="num">13.03</td><td style="color:#35D0E0">En curso</td></tr></table></div>
+<div class="card" style="margin-bottom:14px"><p>Cada control se hace cuando su tarea llega a ese punto. En el piloto: <b class="am">8 de 34</b> conformes.</p></div>
+<a class="lk" href="plan-2027/formatos/Formato-08_Calidad_Controles-por-servicio.xlsx" target="_blank">Abrir el formato 8</a></div></div>
+<div class="fic">DATOS FICTICIOS</div></section>
+
+<section data-e="2" data-t="Piloto: 10 servicios">
+<div class="k">Piloto · corte 13.02.2027</div><h2 style="margin-bottom:10px">Cada servicio con su propio Excel, como el del PS-108</h2>
+<table class="mini"><tr><th>Servicio</th><th>Semana</th><th>Meta</th><th>Real</th><th>PPC</th><th>Estado</th><th>Qué lo frena más</th><th>Control</th></tr><tr><td>Cobertizo metálico para taller de neumáticos</td><td class="num">2 de 16</td><td class="num">4%</td><td class="num"><b>5%</b></td><td class="num">83%</td><td><span class="dot" style="background:#4ADE80"></span>Al día</td><td>Causas menores</td><td><a class="cy" href="plan-2027/excel/SRV-01_control-6sem.xlsx" target="_blank">Excel</a></td></tr><tr><td>Losa y sardineles de patio de maniobras</td><td class="num">3 de 16</td><td class="num">10%</td><td class="num"><b>10%</b></td><td class="num">83%</td><td><span class="dot" style="background:#4ADE80"></span>Al día</td><td>Planos o aprobación del cliente</td><td><a class="cy" href="plan-2027/excel/SRV-02_control-6sem.xlsx" target="_blank">Excel</a></td></tr><tr><td>Cerco perimétrico de estación de bombeo</td><td class="num">4 de 12</td><td class="num">29%</td><td class="num"><b>15%</b></td><td class="num">50%</td><td><span class="dot" style="background:#F87171"></span>Atrasado</td><td>PETS sin aprobar</td><td><a class="cy" href="plan-2027/excel/SRV-03_control-6sem.xlsx" target="_blank">Excel</a></td></tr><tr><td>Plataforma de acceso y pasarela de faja transportadora</td><td class="num">7 de 16</td><td class="num">45%</td><td class="num"><b>25%</b></td><td class="num">50%</td><td><span class="dot" style="background:#F87171"></span>Atrasado</td><td>Planos o aprobación del cliente</td><td><a class="cy" href="plan-2027/excel/SRV-04_control-6sem.xlsx" target="_blank">Excel</a></td></tr><tr><td>Poza de contingencia revestida con geomembrana</td><td class="num">7 de 14</td><td class="num">56%</td><td class="num"><b>35%</b></td><td class="num">50%</td><td><span class="dot" style="background:#F87171"></span>Atrasado</td><td>Material o suministro</td><td><a class="cy" href="plan-2027/excel/SRV-05_control-6sem.xlsx" target="_blank">Excel</a></td></tr><tr><td>Alumbrado exterior de vía de servicio</td><td class="num">6 de 13</td><td class="num">50%</td><td class="num"><b>50%</b></td><td class="num">83%</td><td><span class="dot" style="background:#4ADE80"></span>Al día</td><td>Planos o aprobación del cliente</td><td><a class="cy" href="plan-2027/excel/SRV-06_control-6sem.xlsx" target="_blank">Excel</a></td></tr><tr><td>Ampliación de comedor de campamento</td><td class="num">11 de 16</td><td class="num">83%</td><td class="num"><b>60%</b></td><td class="num">38%</td><td><span class="dot" style="background:#F87171"></span>Atrasado</td><td>Acceso o ingreso a mina</td><td><a class="cy" href="plan-2027/excel/SRV-07_control-6sem.xlsx" target="_blank">Excel</a></td></tr><tr><td>Muro de contención en zona de chancado</td><td class="num">8 de 13</td><td class="num">75%</td><td class="num"><b>70%</b></td><td class="num">57%</td><td><span class="dot" style="background:#F2A65A"></span>En riesgo</td><td>Equipos o herramientas</td><td><a class="cy" href="plan-2027/excel/SRV-08_control-6sem.xlsx" target="_blank">Excel</a></td></tr><tr><td>Canaletas y alcantarillas de drenaje en acceso norte</td><td class="num">10 de 14</td><td class="num">87%</td><td class="num"><b>80%</b></td><td class="num">50%</td><td><span class="dot" style="background:#F2A65A"></span>En riesgo</td><td>Calidad o retrabajo</td><td><a class="cy" href="plan-2027/excel/SRV-09_control-6sem.xlsx" target="_blank">Excel</a></td></tr><tr><td>Mantenimiento y pintado de tanques de agua industrial</td><td class="num">9 de 12</td><td class="num">92%</td><td class="num"><b>92%</b></td><td class="num">83%</td><td><span class="dot" style="background:#4ADE80"></span>Al día</td><td>Causas menores</td><td><a class="cy" href="plan-2027/excel/SRV-10_control-6sem.xlsx" target="_blank">Excel</a></td></tr></table>
+<p class="mut" style="margin-top:14px;font-size:15px">Meta: línea base, no se mueve. PPC: tareas cumplidas de las comprometidas en la semana.</p>
+<div class="fic">DATOS FICTICIOS</div></section>
+
+<section data-e="2" data-t="Máster de 6 semanas">
+<div class="k">Un solo Excel de la empresa</div><h2 style="margin-bottom:10px">El máster: todos los servicios, uno debajo del otro</h2>
+<table class="hm"><tr><th>Avance por semana</th><th style="text-align:center">Cerrada<br>08.02</th><th style="text-align:center">Sem.<br>15.02</th><th style="text-align:center">Sem.<br>22.02</th><th style="text-align:center">Sem.<br>01.03</th><th style="text-align:center">Sem.<br>08.03</th><th style="text-align:center">Sem.<br>15.03</th></tr><tr><td><span class="dot" style="background:#4ADE80"></span>Cobertizo metálico para taller de neumáticos</td><td style="background:#4ADE8026;color:#4ADE80">3.8%</td><td style="background:rgba(53,208,224,0.18)">3.9%</td><td style="background:rgba(53,208,224,0.17)">3.8%</td><td style="background:rgba(53,208,224,0.26)">5.7%</td><td style="background:rgba(53,208,224,0.33)">7.3%</td><td style="background:rgba(53,208,224,0.39)">8.6%</td></tr><tr><td><span class="dot" style="background:#4ADE80"></span>Losa y sardineles de patio de maniobras</td><td style="background:#4ADE8026;color:#4ADE80">5.5%</td><td style="background:rgba(53,208,224,0.26)">5.7%</td><td style="background:rgba(53,208,224,0.18)">4.0%</td><td style="background:rgba(53,208,224,0.27)">6.0%</td><td style="background:rgba(53,208,224,0.35)">7.7%</td><td style="background:rgba(53,208,224,0.40)">8.9%</td></tr><tr><td><span class="dot" style="background:#F87171"></span>Cerco perimétrico de estación de bombeo</td><td style="background:#4ADE8026;color:#4ADE80">4.1%</td><td style="background:rgba(53,208,224,0.38)">8.4%</td><td style="background:rgba(53,208,224,0.41)">9.0%</td><td style="background:rgba(53,208,224,0.57)">12.6%</td><td style="background:rgba(53,208,224,0.60)">14.5%</td><td style="background:rgba(53,208,224,0.60)">14.5%</td></tr><tr><td><span class="dot" style="background:#F87171"></span>Plataforma de acceso y pasarela de faja transportadora</td><td style="background:#4ADE8026;color:#4ADE80">3.5%</td><td style="background:rgba(53,208,224,0.36)">8.0%</td><td style="background:rgba(53,208,224,0.29)">6.4%</td><td style="background:rgba(53,208,224,0.41)">9.1%</td><td style="background:rgba(53,208,224,0.49)">10.8%</td><td style="background:rgba(53,208,224,0.52)">11.5%</td></tr><tr><td><span class="dot" style="background:#F87171"></span>Poza de contingencia revestida con geomembrana</td><td style="background:#4ADE8026;color:#4ADE80">5.1%</td><td style="background:rgba(53,208,224,0.42)">9.2%</td><td style="background:rgba(53,208,224,0.38)">8.4%</td><td style="background:rgba(53,208,224,0.51)">11.3%</td><td style="background:rgba(53,208,224,0.56)">12.4%</td><td style="background:rgba(53,208,224,0.51)">11.3%</td></tr><tr><td><span class="dot" style="background:#4ADE80"></span>Alumbrado exterior de vía de servicio</td><td style="background:#4ADE8026;color:#4ADE80">12.9%</td><td style="background:rgba(53,208,224,0.60)">13.2%</td><td style="background:rgba(53,208,224,0.25)">5.5%</td><td style="background:rgba(53,208,224,0.34)">7.5%</td><td style="background:rgba(53,208,224,0.37)">8.2%</td><td style="background:rgba(53,208,224,0.34)">7.5%</td></tr><tr><td><span class="dot" style="background:#F87171"></span>Ampliación de comedor de campamento</td><td style="background:#4ADE8026;color:#4ADE80">3.6%</td><td style="background:rgba(53,208,224,0.34)">7.5%</td><td style="background:rgba(53,208,224,0.40)">8.8%</td><td style="background:rgba(53,208,224,0.47)">10.4%</td><td style="background:rgba(53,208,224,0.40)">8.8%</td><td style="background:rgba(53,208,224,0.21)">4.5%</td></tr><tr><td><span class="dot" style="background:#F2A65A"></span>Muro de contención en zona de chancado</td><td style="background:#4ADE8026;color:#4ADE80">10.2%</td><td style="background:rgba(53,208,224,0.60)">14.7%</td><td style="background:rgba(53,208,224,0.19)">4.1%</td><td style="background:rgba(53,208,224,0.22)">4.9%</td><td style="background:rgba(53,208,224,0.19)">4.1%</td><td style="background:rgba(53,208,224,0.10)">2.1%</td></tr><tr><td><span class="dot" style="background:#F2A65A"></span>Canaletas y alcantarillas de drenaje en acceso norte</td><td style="background:#4ADE8026;color:#4ADE80">7.0%</td><td style="background:rgba(53,208,224,0.34)">7.5%</td><td style="background:rgba(53,208,224,0.22)">4.9%</td><td style="background:rgba(53,208,224,0.22)">4.9%</td><td style="background:rgba(53,208,224,0.12)">2.7%</td><td class="mut">—</td></tr><tr><td><span class="dot" style="background:#4ADE80"></span>Mantenimiento y pintado de tanques de agua industrial</td><td style="background:#4ADE8026;color:#4ADE80">9.3%</td><td style="background:rgba(53,208,224,0.33)">7.3%</td><td style="background:rgba(53,208,224,0.02)">0.4%</td><td style="background:rgba(53,208,224,0.01)">0.3%</td><td class="mut">—</td><td class="mut">—</td></tr></table>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><p style="max-width:830px">Con todos juntos se programan la gente, los equipos y los materiales de toda la empresa.</p><a class="lk" href="plan-2027/Master_6-semanas.xlsx" target="_blank">Abrir el máster</a></div>
+<div class="fic">DATOS FICTICIOS</div></section>
+
+<section data-e="2" data-t="Dashboard semanal">
+<div class="k">Resultado de la semana</div><h2 style="margin-bottom:10px">Dashboard: 4 al día, 2 en riesgo, 4 atrasados</h2>
+<div style="height:530px;overflow:hidden;border-radius:12px"><iframe class="marco" data-src="plan-2027/Dashboard_semanal.html" title="Dashboard semanal" style="width:1536px;height:707px;transform:scale(.75);transform-origin:0 0"></iframe></div>
+<div class="src"><a class="lk" style="padding:4px 10px;font-size:12px" href="plan-2027/Dashboard_semanal.html" target="_blank">Abrir en pantalla completa</a></div>
+<div class="fic">DATOS FICTICIOS</div></section>
+
+<section data-e="2" data-t="Reportabilidad a gerencia">
+<div class="k">Cierre de cada semana</div><h2 style="margin-bottom:10px">Reportabilidad a gerencia: un informe semanal por correo</h2>
+<div style="display:flex;gap:18px"><iframe class="marco" data-src="plan-2027/Correo_semanal_gerencia.html" title="Correo semanal" style="width:800px;height:530px;background:#fff"></iframe>
+<div style="flex:1"><div class="card" style="margin-bottom:12px"><h3 class="cy">Qué lleva</h3><p>Avance por servicio, lo no cumplido y por qué, restricciones, calidad y el <b class="cy">enlace al dashboard económico</b>.</p></div>
+<div class="card" style="margin-bottom:12px"><h3 class="cy">Quién lo prepara</h3><p>Planeamiento lo revisa y lo envía a gerencia por correo el fin de semana, con una plantilla predeterminada.</p></div>
+<div class="card" style="margin-bottom:16px"><h3 class="cy">Qué sigue</h3><p>Se guarda en una base de datos: se revisa el histórico, se aprende y cada semana se propone una mejora.</p></div>
+<a class="lk" href="plan-2027/Correo_semanal_plantilla.html" target="_blank">Ver plantilla</a><a class="lk" href="plan-2027/Dashboard_economico.html" target="_blank">Dashboard económico</a></div></div>
+<div class="fic">DATOS FICTICIOS</div></section>
+
+<section data-e="2" data-t="Los 12 formatos">
+<div class="k">Lista de formatos, de principio a fin</div><h2 style="margin-bottom:12px">Los 12 formatos del flujo</h2>
+<table class="mini"><tr><th>N.º</th><th>Formato</th><th>Quién lo lleva</th><th>Para qué sirve</th><th>Abrir</th></tr><tr><td class="num">1</td><td><b>Status de servicios</b></td><td>Planeamiento</td><td>Etapa, meta, real y estado de cada servicio. Se actualiza solo</td><td><a class="cy" href="plan-2027/formatos/Formato-01_Status-de-servicios.xlsx" target="_blank">Abrir</a></td></tr><tr><td class="num">2</td><td><b>Cronograma de avance</b></td><td>Planeamiento</td><td>Uno por servicio, por entregables: 6 semanas, semanal, restricciones, PPC, curva S</td><td><a class="cy" href="plan-2027/excel/SRV-07_control-6sem.xlsx" target="_blank">Abrir</a></td></tr><tr><td class="num">3</td><td><b>Status de documentación</b></td><td>SSOMA</td><td>FOCAM, IPERC, planes, PETS y permisos hasta su aprobación</td><td><a class="cy" href="plan-2027/formatos/Formato-03_SSOMA_Status-de-documentacion.xlsx" target="_blank">Abrir</a></td></tr><tr><td class="num">4</td><td><b>Status de ingeniería</b></td><td>Oficina técnica</td><td>Planos y memorias, desde que se definen hasta que se aprueban</td><td><a class="cy" href="plan-2027/formatos/Formato-04_Ingenieria_Status-de-planos.xlsx" target="_blank">Abrir</a></td></tr><tr><td class="num">5</td><td><b>Requerimientos máster</b></td><td>Planeamiento y Procura</td><td>RQ de proyecto, desde que se pide hasta que llega</td><td><a class="cy" href="plan-2027/formatos/Formato-05_Procura_Requerimientos-master.xlsx" target="_blank">Abrir</a></td></tr><tr><td class="num">6</td><td><b>Status de fabricaciones</b></td><td>Talleres mecánico y civil</td><td>Pieza, plano, avance y fecha de llegada</td><td><a class="cy" href="plan-2027/formatos/Formato-06_Talleres_Status-de-fabricaciones.xlsx" target="_blank">Abrir</a></td></tr><tr><td class="num">7</td><td><b>RDT · Reporte diario de trabajo</b></td><td>Supervisión operativa</td><td>Metrados, personal y equipos de cada día; Planeamiento los inserta en el cronograma</td><td><a class="cy" href="plan-2027/formatos/Formato-07_RDT_Reporte-diario-de-trabajo.xlsx" target="_blank">Abrir</a></td></tr><tr><td class="num">8</td><td><b>Control de calidad</b></td><td>Calidad</td><td>Qué servicios llevan control y el estado de cada control</td><td><a class="cy" href="plan-2027/formatos/Formato-08_Calidad_Controles-por-servicio.xlsx" target="_blank">Abrir</a></td></tr><tr><td class="num">9</td><td><b>Gestión del cambio</b></td><td>Oficina técnica</td><td>Lo que pide el cliente, antes de ejecutarlo</td><td><a class="cy" href="plan-2027/formatos/Formato-09_Gestion-del-cambio.xlsx" target="_blank">Abrir</a></td></tr><tr><td class="num">10</td><td><b>Máster de 6 semanas</b></td><td>Planeamiento</td><td>Todos los servicios, uno debajo del otro</td><td><a class="cy" href="plan-2027/Master_6-semanas.xlsx" target="_blank">Abrir</a></td></tr><tr><td class="num">11</td><td><b>Dashboard semanal</b></td><td>Planeamiento</td><td>Meta, real, PPC, causas y restricciones vencidas</td><td><a class="cy" href="plan-2027/Dashboard_semanal.html" target="_blank">Abrir</a></td></tr><tr><td class="num">12</td><td><b>Reporte semanal a gerencia</b></td><td>Planeamiento</td><td>Se envía por correo: cómo va, qué área causó el retraso y qué se decide</td><td><a class="cy" href="plan-2027/Correo_semanal_gerencia.html" target="_blank">Abrir</a></td></tr></table>
+<div class="fic">DATOS FICTICIOS</div></section>
+
+<section data-e="2" data-t="Ejemplo: un servicio nuevo">
+<div class="k">Ejemplo · ya hay 10 servicios y se adjudica uno más</div><h2 style="margin-bottom:12px">Así entra la caseta de control de acceso vehicular</h2>
+<div class="grid g2" style="gap:16px"><div class="card" style="border-color:var(--cy)"><h3 class="cy" style="margin-bottom:8px">Antes · planeación</h3><table class="mini">
+<tr><td>Formato 1</td><td>Entra como servicio 11</td></tr>
+<tr><td>Formato 2</td><td>Oficina técnica y SSOMA definen; Planeamiento lo programa en <b class="cy">5 entregables</b></td></tr>
+<tr><td>Formatos 3 al 6</td><td>Suma sus filas: PETS, planos, VAPE, 4 RQ de proyecto y fabricaciones</td></tr>
+<tr><td>Formato 8</td><td>Lleva control de calidad: 4 controles</td></tr>
+<tr><td>Formato 10</td><td>Bloque 11 del máster: sus 6 semanas, <b class="am">junto con las de todos</b></td></tr></table></div>
+<div class="card" style="border-color:var(--am)"><h3 class="am" style="margin-bottom:8px">Durante · ejecución, cada semana</h3><table class="mini">
+<tr><td>Lunes</td><td>Programación semanal con lo que está listo</td></tr>
+<tr><td>Cada día</td><td>Supervisión operativa envía el RDT; Planeamiento inserta los metrados</td></tr>
+<tr><td>Cierre</td><td>Meta 3.0 %, real 3.5 %, 5 de 6 tareas</td></tr>
+<tr><td>Formatos 11 y 12</td><td>Dashboard y reporte a gerencia pasan de 10 a <b class="am">11 servicios</b></td></tr></table></div></div>
+<div class="card" style="margin-top:16px"><p style="font-size:20px">Primero definen las áreas; después se programa, y <b class="cy">Planeamiento y Supervisión operativa coordinan todo el servicio</b>.</p></div>
+<div style="margin-top:16px"><a class="lk" href="plan-2027/ejemplo-servicio-nuevo/Flujo_servicio-nuevo.html" target="_blank">Ver el flujo paso a paso</a><a class="lk" href="plan-2027/ejemplo-servicio-nuevo/SRV-11_control-6sem.xlsx" target="_blank">Su cronograma</a><a class="lk" href="plan-2027/ejemplo-servicio-nuevo/Master_6-semanas_11-servicios.xlsx" target="_blank">Máster con 11</a><a class="lk" href="plan-2027/ejemplo-servicio-nuevo/Dashboard_11-servicios.html" target="_blank">Dashboard con 11</a></div>
+<div class="fic">DATOS FICTICIOS</div></section>
+
+<section data-e="2" data-t="Regla de los 5 verdes">
+<div class="k">La regla nueva · ejemplo ilustrativo</div><h2>Una tarea entra a la semana solo con 5 verdes</h2>
+<p class="mut" style="font-size:18px;margin:-6px 0 16px">Toca una llave para apagarla: a la derecha se ve qué tareas dejan de cumplirse esa semana.</p>
+<div class="grid g2"><div id="keys1"></div><div><div id="tasks"></div><div class="card"><div class="mut">De lo prometido esa semana, se cumpliría</div><div class="big" id="simppc">100%</div></div></div></div>
+
+</section>
+
+<section data-e="2" data-t="Ritmo semanal">
+<div class="k">Cadencia</div><h2>Reunión semanal de compromisos (45 minutos, cada lunes)</h2>
+<div class="grid g2"><table><tr><th>Min</th><th>Tema</th></tr><tr><td class="num">10</td><td>Cumplimiento de la semana pasada y causas</td></tr><tr><td class="num">15</td><td>Restricciones de las próximas 6 semanas</td></tr><tr><td class="num">15</td><td>Compromisos de la semana: solo lo verde</td></tr><tr><td class="num">5</td><td>Cambios aprobados y acuerdos</td></tr></table>
+<table><tr><th>Participa</th><th>Trae</th></tr><tr><td>Jefatura</td><td>Destraba lo que un área no puede</td></tr><tr><td>Ingeniería</td><td>Planos con fecha</td></tr><tr><td>Procura</td><td>Fecha comprometida por requerimiento</td></tr><tr><td>Taller</td><td>Fecha de salida de fabricaciones</td></tr><tr><td>Supervisión operativa</td><td>Meta diaria y restricciones</td></tr><tr><td>SSOMA y Administración</td><td>Documentos, permisos y charlas; pases de personal y movilidades</td></tr><tr><td>Planeamiento (conduce)</td><td>Datos, acta y compromisos</td></tr></table></div>
+<div class="card" style="margin-top:18px"><p>Cada día: <b class="cy">RDT de Supervisión operativa a Planeamiento</b>. Al cierre de la semana: <b class="cy">máster → dashboard → reportabilidad a gerencia</b>.</p></div>
+
+</section>
+
+<section data-e="2" data-t="Alcance del despliegue">
+<div class="k">Escalar</div><h2>Hoy solo el PS-108 tiene el control; en 2027, todos</h2>
+<table><tr><th>Servicio</th><th>Línea base</th><th>6WLA + semanal</th><th>Entra en</th></tr>
+<tr><td>PS-108 Villa Fase 2</td><td class="ok">Sí</td><td class="ok">Sí</td><td>Ya (piloto)</td></tr>
+<tr><td>PS-131 Jahuay</td><td class="am">Plan maestro</td><td class="bad">No</td><td>Al aprobar el plan</td></tr>
+<tr><td>PS-140 Mantenimiento exterior CCI</td><td class="am">Cronograma</td><td class="bad">No</td><td>Antes de iniciar</td></tr>
+<tr><td>PS-143 Calicatas</td><td class="am">Cronograma</td><td class="bad">No</td><td>Antes de iniciar</td></tr>
+<tr><td>PS-169 Señalética</td><td class="am">Cronograma</td><td class="bad">No</td><td>Antes de iniciar</td></tr>
+<tr><td>PS-175 Pintado de oficinas · PS-202 Soportes</td><td class="am">Por completar</td><td class="bad">No</td><td>Antes de iniciar</td></tr>
+<tr><td>Nuevas adjudicaciones 2027</td><td>—</td><td>—</td><td>Desde el día 1</td></tr></table>
+<div class="card" style="margin-top:18px"><p>Regla: <b class="cy">ningún servicio inicia sin línea base, lista de restricciones y fechas de suministro.</b></p></div>
+
+</section>
+
+<section data-e="2" data-t="Metas 2027">
+<div class="k">Objetivos medibles (propuesta)</div><h2>Cómo sabremos que mejoramos</h2>
+<table><tr><th>Indicador</th><th>2026</th><th>Meta 2027</th></tr>
+<tr><td>PPC semanal (cumplimiento)</td><td class="num am">59% (PS-108)</td><td class="num ok">≥ 80%</td></tr>
+<tr><td>Tareas listas antes de la semana (TMR)</td><td class="num mut">no se mide</td><td class="num ok">≥ 85%</td></tr>
+<tr><td>Restricciones levantadas hasta su fecha requerida</td><td class="num am">4 de 12 (PS-108)</td><td class="num ok">≥ 90%</td></tr>
+<tr><td>Servicios Marcobre con línea base + 6WLA + semanal</td><td class="num am">1</td><td class="num ok">100%</td></tr>
+<tr><td>RDT enviado antes de 24 h</td><td class="num am">interrumpido</td><td class="num ok">100%</td></tr>
+<tr><td>Cambios con ficha y aprobación escrita</td><td class="num mut">no hay registro</td><td class="num ok">100%</td></tr>
+<tr><td>No cumplidas con causa anotada en su semana</td><td class="num am">se armó al cierre</td><td class="num ok">100%</td></tr></table>
+
+</section>
+
+<section data-e="2" data-t="Hoja de ruta">
+<div class="k">Plan de acción</div><h2>2027 por trimestres</h2>
+<div class="grid g4">
+<div class="card" style="border-color:var(--cy)"><div class="k">T1 · Ordenar</div><ul style="padding-left:18px;margin-top:10px"><li>Los 12 formatos, únicos para todos</li><li>Servicios activos dentro del máster</li><li>Reunión semanal y semáforo de 5 llaves</li><li>RDT (reporte diario) obligatorio</li></ul></div>
+<div class="card"><div class="k">T2 · Controlar</div><ul style="padding-left:18px;margin-top:10px"><li>Ficha de cambios</li><li>Cronograma de procura con fechas comprometidas</li><li>Dashboard y reporte semanal como rutina</li></ul></div>
+<div class="card"><div class="k">T3 · Escalar</div><ul style="padding-left:18px;margin-top:10px"><li>Método en el 100% de servicios Marcobre</li><li>Rendimientos reales por partida para cotizar mejor</li><li>Reservas de equipos desde el máster</li></ul></div>
+<div class="card"><div class="k">T4 · Consolidar</div><ul style="padding-left:18px;margin-top:10px"><li>Plantillas y procedimiento aprobados</li><li>Lecciones aprendidas por servicio</li><li>Balance anual contra metas</li></ul></div></div>
+
+</section>
+
+<section data-e="2" data-t="Lo que pido">
+<div class="k">Para que funcione</div><h2>Cinco decisiones que pido hoy</h2>
+<div class="grid" style="gap:12px">
+<div class="card">1 · <b>Reunión semanal fija</b> con un responsable con poder de decisión por cada área.</div>
+<div class="card">2 · <b>Regla de arranque</b>: no se programa lo que no tiene plano, material, personal, equipo y permiso.</div>
+<div class="card">3 · <b>Fecha comprometida de Procura</b> por cada requerimiento, y requerimientos nacidos del 6WLA.</div>
+<div class="card">4 · <b>RDT obligatorio</b> y <b>gestión del cambio</b> en todos los servicios.</div>
+<div class="card">5 · <b>Dotación</b>: cubrir operadores y cuadrillas antes de iniciar.</div></div>
+
+</section>
+
+<section data-t="Cierre">
+<div style="text-align:center;margin-top:170px">
+<div class="k">2027</div>
+<h1>No se trata de correr más.<br>Se trata de <span class="cy">arrancar listos</span>.</h1>
+<p class="mut" style="font-size:22px;margin-top:20px">Plano · Material · Personal · Equipo · Permiso → Compromiso → Cumplimiento</p>
+<p style="margin-top:44px;font-size:20px">Gracias</p></div>
+
+</section>
+
+<div id="notes"></div>
+<div id="index"></div>
+<div id="bar"></div>
+<div id="nav"><span class="num mut" id="cnt"></span><button id="bi">Índice</button><button id="bp">←</button><button id="bn">→</button></div>
+</div>
+<script>
+const $=id=>document.getElementById(id), S=[...document.querySelectorAll('section')];
+let cur=0;
+function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);$('stage').style.transform=`translate(-50%,-50%) scale(${k})`}
+addEventListener('resize',fit);fit();
+function show(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,j)=>s.classList.toggle('on',j===cur));
+ $('cnt').textContent=(cur+1)+' / '+S.length;$('bar').style.width=((cur+1)/S.length*100)+'%';
+ const a=S[cur].querySelector('aside');$('notes').textContent=a?a.textContent:'';S.forEach(s=>{const x=s.querySelector('aside');if(x)x.style.display='none'});
+ $('index').classList.remove('on');grow();
+ const v=$('flujoi');if(v&&v.src&&!S[cur].contains(v)){v.dataset.src='plan-2027/Flujo_planeamiento_animado.html';v.removeAttribute('src')}S[cur].querySelectorAll('iframe[data-src]').forEach(f=>{f.src=f.dataset.src;f.removeAttribute('data-src')})}
+function grow(){S[cur].querySelectorAll('.bar i').forEach(e=>{e.style.height='0';requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.height=e.dataset.h+'px'))})}
+S.forEach((s,i)=>{const b=document.createElement('button');b.textContent=(i+1)+' · '+s.dataset.t;b.onclick=()=>show(i);$('index').appendChild(b)});
+$('bn').onclick=()=>paso(1);$('bp').onclick=()=>paso(-1);$('bi').onclick=()=>$('index').classList.toggle('on');
+addEventListener('keydown',e=>{if(e.target.type==='range'&&e.key.startsWith('Arrow'))return;
+ if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();paso(1)}
+ else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();paso(-1)}
+ else if(e.key==='n'||e.key==='N')$('notes').classList.toggle('on');
+ else if(e.key==='i'||e.key==='I')$('index').classList.toggle('on');
+ else if(e.key==='f'||e.key==='F'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(_){}}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.blur()});
+
+/* curva S: [fecha, programado, real] */
+const C=[['14.10',.45,.45],['17.10',1.83,1.83],['24.10',5.23,5.23],['31.10',9.04,9.04],['07.11',12.86,12.86],['14.11',17.25,17.25],['21.11',23.58,23.58],['28.11',29.52,28.63],['05.12',38.66,35.44],['12.12',57.71,46.08],['19.12',76.49,58.96],['26.12',83.14,65.9],['31.12',87.45,null],['09.01',93.04,null],['16.01',99.77,null],['19.01',100,null]];
+(function(){const W=815,H=400,L=44,R=14,T=40,B=34,sv=$('scurve');
+ const t=s=>{const [d,m]=s.split('.').map(Number);return (Date.UTC(m<10?2027:2026,m-1,d)-Date.UTC(2026,9,14))/864e5};
+ const max=t('19.01'),x=s=>L+t(s)/max*(W-L-R),y=v=>T+(100-v)/100*(H-T-B);
+ let h='';for(let v=0;v<=100;v+=25)h+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#23344F"/><text x="4" y="${y(v)+4}" fill="#8FA3BF" font-size="12">${v}%</text>`;
+ C.forEach((p,i)=>{if(i%2==1&&i>1||i==0)h+=`<text x="${x(p[0])}" y="${H-10}" fill="#8FA3BF" font-size="11" text-anchor="middle">${p[0]}</text>`});
+ h+=`<line x1="${x('16.11')}" x2="${x('16.11')}" y1="${T}" y2="${H-B}" stroke="#35D0E0" stroke-dasharray="4 4"/><text x="${x('16.11')+6}" y="${T+12}" fill="#35D0E0" font-size="12">Inicia 6WLA</text>`;
+ h+=`<line x1="${x('12.12')}" x2="${x('12.12')}" y1="${T}" y2="${H-B}" stroke="#F87171" stroke-dasharray="4 4"/><text x="${x('12.12')+6}" y="${H-B-8}" fill="#F87171" font-size="12">Término contractual</text>`;
+ const line=(k,c)=>`<polyline fill="none" stroke="${c}" stroke-width="3.5" points="${C.filter(p=>p[k]!=null).map(p=>x(p[0])+','+y(p[k])).join(' ')}"/>`;
+ h+=line(1,'#F2A65A')+line(2,'#35D0E0');
+ C.forEach(p=>{h+=`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="3.5" fill="#F2A65A"/>`+(p[2]!=null?`<circle cx="${x(p[0])}" cy="${y(p[2])}" r="3.5" fill="#35D0E0"/>`:'')});
+ h+=`<text id="tip" x="${L}" y="18" fill="#EAF1FB" font-size="15" font-family="JetBrains Mono">— programado (ámbar)  — real (cian)</text><line id="cur" y1="${T}" y2="${H-B}" stroke="#fff5"/>`;
+ sv.innerHTML=h;
+ sv.addEventListener('mousemove',e=>{const r=sv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*W;
+  const p=C.reduce((a,b)=>Math.abs(x(b[0])-px)<Math.abs(x(a[0])-px)?b:a);
+  sv.querySelector('#tip').textContent=`${p[0]}  prog ${p[1]}%`+(p[2]!=null?`  real ${p[2]}%  (${(p[2]-p[1]).toFixed(1)}%)`:'');
+  const c=sv.querySelector('#cur');c.setAttribute('x1',x(p[0]));c.setAttribute('x2',x(p[0]))})})();
+
+function bars(id,data,max,goal){const el=$(id);el.innerHTML=data.map(d=>`<div><b${goal?' style="position:relative;z-index:2;top:34px;color:#0B1320"':''}>${d[1]}%</b><i data-h="${d[1]/max*260}" style="background:${d[2]}"></i></div>`).join('')+(goal?`<div style="position:absolute;left:0;right:0;bottom:${goal/max*260}px;height:0;border-top:2px dashed #35D0E0"><span class="num cy" style="position:absolute;right:0;top:-20px;font-size:12px">meta ${goal}%</span></div>`:'');
+ $(id+'l').innerHTML=data.map(d=>`<span>${d[0]}</span>`).join('')}
+const g='#3b4f73',c='#35D0E0';
+bars('wk',[['17.10',1.8,g],['24.10',3.4,g],['31.10',3.8,g],['07.11',3.8,g],['14.11',4.4,g],['S1 21.11',6.3,c],['S2 28.11',5.1,c],['S3 05.12',6.8,c],['S4 12.12',10.6,c],['S5 19.12',12.9,c],['S6 26.12',6.9,c]],13);
+bars('ppc',[['S1 · 9 tareas',78,'#F2A65A'],['S2 · 6',50,'#F87171'],['S3 · 73',71,'#F2A65A'],['S4 · 18',44,'#F87171'],['S5 · 70',49,'#F87171'],['S6 · 24',58,'#F87171']],100,80);
+
+
+const KEYS=['Plano aprobado','Material en obra','Personal acreditado','Equipo y operador','Permiso y PETS'];
+function toggles(host,cb){const st=KEYS.map(()=>true);KEYS.forEach((k,i)=>{const b=document.createElement('button');const paint=()=>{b.className='sw '+(st[i]?'y':'n');b.innerHTML=`<span>${k}</span><em>${st[i]?'● LISTO':'● FALTA'}</em>`};b.onclick=()=>{st[i]=!st[i];paint();cb(st)};paint();$(host).appendChild(b)});cb(st)}
+const TS=[['Fabricar estructura',[0,1],[]],['Trasladar a mina',[3,4],[0]],['Excavar y cimentar',[0,2,3,4],[]],['Instalar en campo',[0,1,2,3,4],[1,2]],['Probar y entregar',[0,1,2,3,4],[3]]];
+toggles('keys1',st=>{let ok=0;const cae=[];$('tasks').innerHTML=TS.map((x,i)=>{const f=cae[i]=x[1].some(k=>!st[k])||x[2].some(j=>cae[j]);if(!f)ok++;return `<div class="task${f?' fall':''}"><span>${x[0]}</span><b>${f?'no se cumple':'se cumple'}</b></div>`}).join('');const p=ok/TS.length*100;$('simppc').textContent=p+'%';$('simppc').className='big '+(p>=80?'ok':p>=60?'am':'bad')});
+
+const F=[["1 · Adjudica\u00adción", "Una vez", "Costos o Administración la recibe. Jefatura de proyectos crea el grupo de WhatsApp y Costos sube tres documentos: presupuesto, alcance y OS u OC.", "Costos, Administración y Jefatura", "Formato 1: status de servicios. Se actualiza solo."], ["2 · Crono\u00adgrama", "Una vez", "Oficina técnica indica cuál es el cronograma: uno base o el ya presentado. <b class=\"cy\">Oficina técnica</b> define la ingeniería (planos, materiales y fabricaciones) y gestiona el VAPE; <b class=\"cy\">SSOMA</b> define los documentos y permisos. Con esa información, <b class=\"cy\">Planeamiento</b> crea las actividades en el cronograma de avance y el status de fabricación, e identifica qué servicios requieren control de calidad; los controles los define Calidad.", "Oficina técnica, SSOMA y Planeamiento", "Formato 2: cronograma de avance."], ["3 · Tres frentes", "En paralelo", "<b class=\"cy\">SSOMA:</b> FOCAM, IPERC, planes, permisos y PETS. El PETS lo elabora Oficina técnica o lo delega a Supervisión operativa.<br><b class=\"cy\">Ingeniería:</b> planos hasta su aprobación.<br><b class=\"cy\">Procura:</b> requerimientos de proyecto hasta que llegan.", "SSOMA, Oficina técnica y Procura", "Formatos 3, 4 y 5, con todos los servicios."], ["4 · Talleres", "Antes de campo", "<b class=\"cy\">Mecánico:</b> por ejemplo, corte y habilitado, estructuras, barandas, soportes, señalética y pintura.<br><b class=\"cy\">Civil:</b> por ejemplo, habilitado de acero, dados, buzones, cajas, sardineles y losas.", "Talleres mecánico y civil", "Formato 6: status de fabricaciones."], ["5 · Ejecución", "Cada semana", "Entra a la semana solo lo que tiene documento, plano, material, personal y equipo. Supervisión operativa pide personal, materiales y herramientas días antes, según la programación, y cada día llena el <b class=\"cy\">RDT</b> y lo envía a Planeamiento. Planeamiento coordina con ella el traslado de equipos, materiales y fabricaciones. Oficina técnica está a cargo de la <b class=\"cy\">gestión del cambio</b>.", "Planeamiento, Supervisión operativa y transversales", "Programación semanal, RQ de campo y formatos 7 (RDT), 8 (calidad) y 9 (gestión del cambio)."], ["6 · Segui\u00admiento", "Cada día", "<b class=\"cy\">Lo que hace Planeamiento:</b> 1) inserta en el cronograma los metrados del RDT; 2) actualiza el status de fabricaciones; 3) actualiza el status de procura (requerimientos máster); 4) controla las restricciones; 5) coordina con Supervisión operativa los traslados a campo; 6) programa la semana siguiente y revisa la curva S.", "Planeamiento, con el RDT de Supervisión operativa", "Cronograma, restricciones y formatos 5 y 6 al día."], ["7 · Cierre", "Fin de semana", "Se actualizan todos los servicios en el máster y salen las métricas: avance, PPC, causas, restricciones y áreas. Se pone la alerta en el servicio que se retrasa demasiado y, solo para ese, se propone un plan de recuperación con Jefatura.", "Planeamiento y Jefatura de proyectos", "Formatos 10 (máster) y 11 (dashboard)."], ["8 · Reporta\u00adbilidad", "Fin de semana", "Se envía a gerencia un informe semanal por correo, con una plantilla predeterminada. Identifica las áreas que causaron el retraso. Se guarda en una base de datos para revisar el histórico, aprender y proponer mejoras cada semana.", "Planeamiento a Gerencia", "Formato 12: reporte semanal a gerencia."]];
+F.forEach((f,i)=>{const b=document.createElement('button');b.textContent=f[0];b.onclick=()=>pick(i);b.style.fontSize='13px';$('flow').appendChild(b)});
+function pick(i){const f=F[i];[...$('flow').children].forEach((b,j)=>b.classList.toggle('sel',i===j));$('flowd').innerHTML=`<div class="k">${f[1]}</div><h2>${f[0]}</h2><p style="font-size:21px">${f[2]}</p><div class="grid g2" style="margin-top:18px"><p><span class="mut">Responsable:</span> ${f[3]}</p><p><span class="mut">Sale:</span> <b class="cy">${f[4]}</b></p></div>`}
+pick(0);
+
+
+/* requerimiento de proyecto contra retiros de campo */
+let ret=0;function rq(){$('rqv').innerHTML=Array.from({length:50},(_,i)=>`<i style="flex:1;height:38px;border-radius:3px;background:${i<ret?'#F2A65A':'#35D0E0'}"></i>`).join('');
+ $('rqt').innerHTML=`<b class="am">${ret}</b> retirados por campo · <b class="cy">${50-ret}</b> disponibles`+(ret===50?' · requerimiento completo':'');$('rqb').textContent=ret===50?'Reiniciar':'Campo pide 10'}
+$('rqb').onclick=()=>{ret=ret===50?0:ret+10;rq()};rq();
+function paso(k){show(cur+k)}
+
+addEventListener('message',e=>{if(e.data&&e.data.nav)dispatchEvent(new KeyboardEvent('keydown',{key:e.data.nav,bubbles:true}))});
+$('irp1').onclick=()=>show(S.findIndex(s=>s.dataset.t.startsWith('Parte 1')));$('irp2').onclick=()=>show(S.findIndex(s=>s.dataset.t.startsWith('Parte 2')));
+$('verv').onclick=()=>{show(S.findIndex(s=>s.dataset.t==='El flujo en video'));const v=$('flujoi'),f=()=>v.contentWindow.postMessage('reproducir','*');v.addEventListener('load',()=>setTimeout(f,300),{once:true});setTimeout(f,300)};
+show(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+</script>
+</body>
+</html>

@@ -1,0 +1,3371 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Flujo de planeamiento 2027</title>
+<style>
+:root{--bg:#0B1320;--card:#121E31;--line:#23344F;--fg:#EAF1FB;--mut:#8FA3BF;--cy:#35D0E0;--am:#F2A65A;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#060B14;color:var(--fg);font-family:Sora,"Segoe UI",sans-serif}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#cv{width:min(100vw,177.78vh);height:min(56.25vw,100vh);display:block;cursor:pointer}
+#ctl{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;align-items:center;background:#0a1220f2;border:1px solid var(--line);border-radius:12px;padding:8px 12px;width:max-content;max-width:96vw;transition:opacity .3s}
+body.idle #ctl{opacity:0;pointer-events:none}
+body.idle{cursor:none}
+/* con los controles a la vista, la animación se achica para que no tapen el dibujo */
+body:not(.idle):not(.rec) #wrap{bottom:100px}
+body:not(.idle):not(.rec) #cv{width:min(100vw,calc(177.78vh - 177.78px));height:min(56.25vw,calc(100vh - 100px))}
+button{font:600 14px "Segoe UI",sans-serif;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover,button.sel{border-color:var(--cy);color:var(--cy)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--am)}
+#caps{display:flex;gap:4px}
+#caps button{min-width:34px;padding:7px 6px}
+label{font-size:13px;color:var(--mut);display:flex;gap:5px;align-items:center}
+#time{font:13px Consolas,monospace;color:var(--mut);min-width:84px;text-align:center}
+#seek{width:100%;accent-color:#35D0E0}
+#start{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:24px;padding:20px 40px;border:2px solid var(--cy);background:#0E192Bf0;border-radius:14px}
+#info{position:fixed;left:50%;top:16%;transform:translateX(-50%);width:min(640px,92vw);background:#0E192B;border:2px solid var(--cy);border-radius:14px;padding:22px 26px;display:none;z-index:3}
+#info h2{font-size:28px;margin-bottom:10px;color:var(--cy)} #info p{font-size:19px;line-height:1.5;margin-bottom:14px}
+body.rec #ctl,body.rec #start{display:none}
+</style></head><body>
+<div id="wrap"><canvas id="cv" width="1920" height="1080" role="img" aria-label="Animación del flujo de planeamiento 2027"></canvas></div>
+<button id="start">▶ Reproducir con voz</button>
+<div id="info"><h2 id="info-t"></h2><p id="info-d"></p><button id="info-x">Cerrar</button></div>
+<div id="ctl">
+ <input id="seek" type="range" min="0" step="0.1" value="0" aria-label="Posición">
+ <button id="play">▶ Reproducir</button><div id="caps"></div>
+ <label><input type="checkbox" id="auto" autocomplete="off" checked> video continuo</label>
+ <label>Velocidad <select id="vel" autocomplete="off" aria-label="Velocidad"><option value="0.8">0.8×</option><option value="0.9">0.9×</option><option value="1">1×</option><option value="1.15" selected>1.15×</option><option value="1.3">1.3×</option><option value="1.5">1.5×</option></select></label>
+ <button id="mute">Voz: sí</button><button id="full">Pantalla completa</button><span id="time"></span>
+</div>
+<script>
+const DATA = {
+ "caps": [
+  {
+   "titulo": "Cómo trabajamos hoy",
+   "escenas": [
+    {
+     "id": "c01_01",
+     "clave": 1,
+     "texto": "Hoy la información de un servicio anda suelta: un dato en un chat, otro en un correo y otro en un Excel que solo tiene una persona.",
+     "lamina": null,
+     "audio": 8.005,
+     "ini": 0.8,
+     "dur": 8.725
+    },
+    {
+     "id": "c01_02",
+     "clave": 2,
+     "texto": "El avance real se conoce tarde, y cada área ve solo su parte del trabajo.",
+     "lamina": null,
+     "audio": 4.579,
+     "ini": 9.525,
+     "dur": 5.299
+    },
+    {
+     "id": "c01_03",
+     "clave": 3,
+     "texto": "Cuando preguntan cómo va un servicio, hay que juntar todo a mano. Y muchas veces nos enteramos del problema cuando ya frenó el trabajo.",
+     "lamina": null,
+     "audio": 7.506,
+     "ini": 14.824,
+     "dur": 8.226
+    },
+    {
+     "id": "c01_04",
+     "clave": 4,
+     "texto": "A fin de 2026 implementamos un control de seis semanas, solo en el PS-108. Para 2027 proponemos que todos los servicios sigan un mismo flujo, en ocho etapas. Vamos a explicarlas una por una.",
+     "lamina": null,
+     "audio": 13.193,
+     "ini": 23.05,
+     "dur": 13.913
+    }
+   ],
+   "ini": 0.0,
+   "fin": 37.443
+  },
+  {
+   "titulo": "Adjudicación",
+   "escenas": [
+    {
+     "id": "c02_01",
+     "clave": null,
+     "texto": "Etapa uno: la adjudicación. Es el momento en que el cliente nos da el servicio. Aquí todavía no se programa nada: se junta la información y se avisa a todas las áreas.",
+     "lamina": {
+      "tipo": "etapa",
+      "n": 1,
+      "titulo": "Adjudicación",
+      "filas": [
+       [
+        "Qué entra",
+        "El cliente adjudica el servicio"
+       ],
+       [
+        "Quién",
+        "Costos o Administración, y Jefatura de proyectos"
+       ],
+       [
+        "Qué sale",
+        "Formato 1 · Status de servicios"
+       ]
+      ]
+     },
+     "audio": 10.85,
+     "ini": 38.243,
+     "dur": 11.57
+    },
+    {
+     "id": "c02_02",
+     "clave": 1,
+     "texto": "La adjudicación la recibe Costos o Administración. De inmediato, Jefatura de proyectos crea el grupo de WhatsApp del servicio, con todos los involucrados.",
+     "lamina": null,
+     "audio": 9.236,
+     "ini": 49.813,
+     "dur": 9.956
+    },
+    {
+     "id": "c02_03",
+     "clave": 2,
+     "texto": "En ese grupo, Costos sube tres documentos por defecto: el presupuesto, el alcance y la orden de servicio o de compra.",
+     "lamina": null,
+     "audio": 7.059,
+     "ini": 59.769,
+     "dur": 7.779
+    },
+    {
+     "id": "c02_04",
+     "clave": null,
+     "texto": "¿Por qué esos tres? El presupuesto dice cuánto hay que hacer y con qué recursos. El alcance dice qué está incluido y qué no. La orden dice en cuántos días hay que terminar. Con los tres, todas las áreas parten de la misma información.",
+     "lamina": {
+      "tipo": "fichas",
+      "titulo": "Para qué sirve cada documento",
+      "area": "costos",
+      "items": [
+       [
+        "costos",
+        "Presupuesto",
+        "partidas, metrados y horas",
+        "presupuesto dice"
+       ],
+       [
+        "doc",
+        "Alcance",
+        "qué se hace y qué no",
+        "alcance dice"
+       ],
+       [
+        "check",
+        "Orden de servicio o de compra",
+        "plazo del contrato",
+        "La orden"
+       ],
+       [
+        "chat",
+        "Grupo del servicio",
+        "todos parten de lo mismo",
+        "Con los tres"
+       ]
+      ],
+      "pie": null,
+      "col": 2,
+      "tag": null
+     },
+     "audio": 12.748,
+     "ini": 67.548,
+     "dur": 13.468
+    },
+    {
+     "id": "c02_05",
+     "clave": 3,
+     "texto": "Planeamiento registra el servicio en el formato uno: el status de servicios. Ahí están todos los servicios, con su etapa, su avance y su estado. Este formato se actualiza solo.",
+     "lamina": null,
+     "audio": 11.018,
+     "ini": 81.016,
+     "dur": 11.738
+    }
+   ],
+   "ini": 37.443,
+   "fin": 93.234
+  },
+  {
+   "titulo": "Cronograma",
+   "escenas": [
+    {
+     "id": "c03_01",
+     "clave": null,
+     "texto": "Etapa dos: el cronograma. Aquí el servicio pasa de ser un documento a ser un plan, con fechas, con metas y con todo lo que se necesita para ejecutarlo.",
+     "lamina": {
+      "tipo": "etapa",
+      "n": 2,
+      "titulo": "Cronograma",
+      "filas": [
+       [
+        "Qué entra",
+        "Presupuesto, alcance y plazo"
+       ],
+       [
+        "Quién",
+        "Oficina técnica, SSOMA y Planeamiento"
+       ],
+       [
+        "Qué sale",
+        "Formato 2 · Cronograma de avance"
+       ]
+      ]
+     },
+     "audio": 9.12,
+     "ini": 94.034,
+     "dur": 9.84
+    },
+    {
+     "id": "c03_02",
+     "clave": 1,
+     "texto": "Oficina técnica indica cuál es el cronograma del servicio: crea uno base, o usa el que ya se presentó con la propuesta.",
+     "lamina": null,
+     "audio": 7.448,
+     "ini": 103.874,
+     "dur": 8.168
+    },
+    {
+     "id": "c03_03",
+     "clave": null,
+     "texto": "Con el cronograma indicado, las áreas revisan el servicio y definen qué se va a necesitar. Oficina técnica define la ingeniería: los planos, los materiales principales y las fabricaciones. También gestiona el VAPE, cuando se va a excavar. SSOMA define los documentos, los PETS y los permisos.",
+     "lamina": {
+      "tipo": "dos",
+      "titulo": "Quién define lo que el servicio necesita",
+      "cols": [
+       [
+        "Oficina técnica",
+        "oficina",
+        [
+         [
+          "Planos y memorias",
+          "los planos"
+         ],
+         [
+          "Materiales principales",
+          "los materiales"
+         ],
+         [
+          "Fabricaciones mecánicas y civiles",
+          "las fabricaciones"
+         ],
+         [
+          "VAPE, si se va a excavar",
+          "el VAPE"
+         ]
+        ]
+       ],
+       [
+        "SSOMA",
+        "soma",
+        [
+         [
+          "Documentos: FOCAM, IPERC, planes",
+          "los documentos"
+         ],
+         [
+          "PETS por tipo de trabajo",
+          "los PETS"
+         ],
+         [
+          "Permisos y capacitaciones",
+          "los permisos"
+         ]
+        ]
+       ]
+      ],
+      "tag": null
+     },
+     "audio": 17.427,
+     "ini": 112.042,
+     "dur": 18.147
+    },
+    {
+     "id": "c03_04",
+     "clave": null,
+     "texto": "Cuando Oficina técnica y SSOMA terminan de revisar, esa información pasa a Planeamiento. Recién ahí, Planeamiento la plasma en el cronograma de avance: crea las actividades en la programación semanal, con su fecha y su responsable. Con la misma información arma también el status de fabricaciones.",
+     "lamina": {
+      "tipo": "pasos",
+      "titulo": "La información llega a Planeamiento",
+      "items": [
+       [
+        "oficina",
+        "Oficina técnica define",
+        "la ingeniería",
+        "Cuando Oficina técnica"
+       ],
+       [
+        "soma",
+        "SSOMA define",
+        "documentos y permisos",
+        "y SSOMA"
+       ],
+       [
+        "planner",
+        "Planeamiento recibe",
+        "toda la información",
+        "pasa a Planeamiento"
+       ],
+       [
+        "excel",
+        "La plasma en el cronograma",
+        "crea las actividades",
+        "la plasma"
+       ],
+       [
+        "taller",
+        "Arma el status de fabricación",
+        "con la misma información",
+        "status de fabricaciones"
+       ]
+      ],
+      "pie": [
+       "Primero definen las áreas, después se programa",
+       "status de fabricaciones"
+      ],
+      "tag": null
+     },
+     "audio": 17.624,
+     "ini": 130.189,
+     "dur": 18.344
+    },
+    {
+     "id": "c03_05",
+     "clave": null,
+     "texto": "Con el cronograma armado, ya se ve qué va a realizar cada área y en qué tiempo. SSOMA, sus documentos. Oficina técnica, sus planos. Procura, sus compras. Los talleres, sus fabricaciones. Administración, los pases a mina. Y Equipos, la maquinaria y los días en que se usa.",
+     "lamina": {
+      "tipo": "fichas",
+      "titulo": "En el cronograma, cada área ve qué hace y cuándo",
+      "area": "excel",
+      "items": [
+       [
+        "soma",
+        "SSOMA",
+        "qué documentos y para cuándo",
+        "SSOMA"
+       ],
+       [
+        "oficina",
+        "Oficina técnica",
+        "qué planos y para cuándo",
+        "Oficina técnica"
+       ],
+       [
+        "logistica",
+        "Procura",
+        "qué compra y para cuándo",
+        "Procura"
+       ],
+       [
+        "taller",
+        "Talleres",
+        "qué fabrican y cuándo entregan",
+        "talleres"
+       ],
+       [
+        "admin",
+        "Administración",
+        "qué pases y para cuándo",
+        "Administración"
+       ],
+       [
+        "equipos",
+        "Equipos",
+        "qué maquinaria y qué días",
+        "Equipos"
+       ]
+      ],
+      "pie": [
+       "Cada actividad con su área y su fecha",
+       "los días"
+      ],
+      "col": 2,
+      "tag": null
+     },
+     "audio": 15.975,
+     "ini": 148.533,
+     "dur": 16.695
+    },
+    {
+     "id": "c03_06",
+     "clave": 4,
+     "texto": "Todo queda en el formato dos, el cronograma de avance, armado por entregables. Incluye línea base, seis semanas, programación semanal, restricciones, PPC y curva S.",
+     "lamina": null,
+     "audio": 9.903,
+     "ini": 165.228,
+     "dur": 10.623
+    },
+    {
+     "id": "c03_07",
+     "clave": null,
+     "texto": "Cada parte responde una pregunta. La línea base: ¿cuál era el plan? Las seis semanas: ¿qué viene y qué le falta? La programación semanal: ¿a qué nos comprometimos? Las restricciones: ¿qué nos impide empezar? El PPC: ¿cuánto cumplimos de lo prometido? Y la curva S: ¿vamos adelantados o atrasados?",
+     "lamina": {
+      "tipo": "fichas",
+      "titulo": "Para qué sirve cada parte del formato 2",
+      "area": "excel",
+      "items": [
+       [
+        "lock",
+        "Línea base",
+        "el plan original",
+        "línea base"
+       ],
+       [
+        "planner",
+        "6 semanas",
+        "lo que viene",
+        "seis semanas"
+       ],
+       [
+        "check",
+        "Programación semanal",
+        "el compromiso",
+        "programación semanal"
+       ],
+       [
+        "alerta",
+        "Restricciones",
+        "lo que impide empezar",
+        "restricciones"
+       ],
+       [
+        "calidad",
+        "PPC",
+        "% de tareas cumplidas",
+        "PPC"
+       ],
+       [
+        "gerencia",
+        "Curva S",
+        "meta contra real",
+        "curva S"
+       ]
+      ],
+      "pie": null,
+      "col": 2,
+      "tag": null
+     },
+     "audio": 18.485,
+     "ini": 175.851,
+     "dur": 19.205
+    },
+    {
+     "id": "c03_08",
+     "clave": 5,
+     "texto": "Planeamiento también identifica qué servicios requieren control de calidad, de acuerdo al alcance inicial. Los controles los define el área de Calidad.",
+     "lamina": null,
+     "audio": 8.666,
+     "ini": 195.056,
+     "dur": 9.386
+    },
+    {
+     "id": "c03_09",
+     "clave": 6,
+     "texto": "La línea base se congela. Cada semana tiene su meta: empieza baja, sube y vuelve a bajar. Contra ella nos medimos hasta el final.",
+     "lamina": null,
+     "audio": 8.121,
+     "ini": 204.442,
+     "dur": 8.841
+    }
+   ],
+   "ini": 93.234,
+   "fin": 213.763
+  },
+  {
+   "titulo": "Los tres frentes",
+   "escenas": [
+    {
+     "id": "c04_01",
+     "clave": null,
+     "texto": "Etapa tres: los tres frentes. Con el plan listo, tres áreas trabajan a la vez, para que nada falte cuando llegue el día de ejecutar: SSOMA, Ingeniería y Procura.",
+     "lamina": {
+      "tipo": "etapa",
+      "n": 3,
+      "titulo": "Los tres frentes",
+      "filas": [
+       [
+        "Qué entra",
+        "La lista de lo que se necesita"
+       ],
+       [
+        "Quién",
+        "SSOMA, Ingeniería y Procura"
+       ],
+       [
+        "Qué sale",
+        "Formatos 3, 4 y 5"
+       ]
+      ]
+     },
+     "audio": 10.571,
+     "ini": 214.563,
+     "dur": 11.291
+    },
+    {
+     "id": "c04_02",
+     "clave": 1,
+     "texto": "Cada una lleva su propio status, y en ese status están todos los servicios de la empresa, no solo uno.",
+     "lamina": null,
+     "audio": 6.333,
+     "ini": 225.854,
+     "dur": 7.053
+    },
+    {
+     "id": "c04_03",
+     "clave": null,
+     "texto": "Primer frente: SSOMA, con el formato tres. No son solo los PETS. Un servicio necesita el FOCAM, que es el documento ambiental; la matriz IPERC, con los peligros y riesgos; el plan de seguridad y salud; y el plan de respuesta a emergencias. Los PETS, uno por cada tipo de trabajo. Y según el trabajo, los permisos y la aprobación de los productos químicos. El VAPE, para excavar, lo gestiona Oficina técnica.",
+     "lamina": {
+      "tipo": "fichas",
+      "titulo": "Formato 3 · Documentación inicial del servicio",
+      "area": "soma",
+      "items": [
+       [
+        "doc",
+        "FOCAM",
+        "cumplimiento ambiental",
+        "FOCAM"
+       ],
+       [
+        "alerta",
+        "Matriz IPERC de línea base",
+        "peligros y riesgos",
+        "IPERC"
+       ],
+       [
+        "soma",
+        "Plan de seguridad y salud",
+        "cómo se gestiona",
+        "plan de seguridad"
+       ],
+       [
+        "calidad",
+        "Plan de respuesta a emergencias",
+        "qué hacer si algo pasa",
+        "plan de respuesta"
+       ],
+       [
+        "doc",
+        "PETS",
+        "uno por cada tipo de trabajo",
+        "Los PETS"
+       ],
+       [
+        "check",
+        "Permisos y fichas",
+        "fichas de productos químicos",
+        "según el trabajo"
+       ]
+      ],
+      "pie": [
+       "Sin documentos aprobados no se ingresa",
+       "productos químicos"
+      ],
+      "col": 2,
+      "tag": null
+     },
+     "audio": 24.058,
+     "ini": 232.907,
+     "dur": 24.778
+    },
+    {
+     "id": "c04_04",
+     "clave": 2,
+     "texto": "El PETS sigue este camino. Lo elabora Oficina técnica, o lo delega a Supervisión operativa. SSOMA lo valida y lo sube al sistema, el cliente lo aprueba, y al final se difunde al personal que hará el trabajo.",
+     "lamina": null,
+     "audio": 12.022,
+     "ini": 257.685,
+     "dur": 12.742
+    },
+    {
+     "id": "c04_05",
+     "clave": 3,
+     "texto": "Segundo frente: Ingeniería, con el formato cuatro, el status de ingeniería. Cada plano que Oficina técnica definió entra a la lista, con fecha y estado. Oficina técnica lo elabora, el cliente lo revisa, y si lo observa se corrige, hasta que queda aprobado.",
+     "lamina": null,
+     "audio": 15.139,
+     "ini": 270.427,
+     "dur": 15.859
+    },
+    {
+     "id": "c04_06",
+     "clave": 4,
+     "texto": "Tercer frente: Procura, con el formato cinco, el cronograma de requerimientos máster. Y aquí hay que separar dos tipos de requerimiento: el de proyecto y el de campo.",
+     "lamina": null,
+     "audio": 10.014,
+     "ini": 286.286,
+     "dur": 10.734
+    },
+    {
+     "id": "c04_07",
+     "clave": 5,
+     "texto": "El requerimiento de proyecto lo hace Oficina técnica, una sola vez y por el total del material principal. Por ejemplo, cincuenta rollos de geomembrana. Es el que se sigue, desde que se pide hasta que llega.",
+     "lamina": null,
+     "audio": 11.297,
+     "ini": 297.02,
+     "dur": 12.017
+    },
+    {
+     "id": "c04_08",
+     "clave": 6,
+     "texto": "El requerimiento de campo lo hace Supervisión operativa, ya en la ejecución. Pide solo lo que va a usar: retira una parte de ese total, o pide consumibles y herramientas. No es otra compra del material principal.",
+     "lamina": null,
+     "audio": 12.8,
+     "ini": 309.037,
+     "dur": 13.52
+    },
+    {
+     "id": "c04_09",
+     "clave": null,
+     "texto": "Mientras tanto, Administración habilita el ingreso a mina. Ve al personal: sus capacitaciones, sus exámenes y su pase. Y ve también las movilidades: camionetas, camiones y equipos necesitan su propio pase y sus documentos al día. Si un pase no sale, no entra la gente o no entra la unidad. Por eso se pide con anticipación.",
+     "lamina": {
+      "tipo": "fichas",
+      "titulo": "Administración también empieza aquí",
+      "area": "admin",
+      "items": [
+       [
+        "personal",
+        "Personal",
+        "capacitaciones, exámenes y pase",
+        "personal"
+       ],
+       [
+        "equipos",
+        "Movilidades",
+        "pase y documentos de cada unidad",
+        "movilidades"
+       ],
+       [
+        "alerta",
+        "Si el pase no sale",
+        "la gente o la unidad no ingresa",
+        "Si un pase"
+       ],
+       [
+        "planner",
+        "Se pide con anticipación",
+        "con la fecha de ingreso del cronograma",
+        "Por eso"
+       ]
+      ],
+      "pie": null,
+      "col": 2,
+      "tag": null
+     },
+     "audio": 20.046,
+     "ini": 322.557,
+     "dur": 20.766
+    },
+    {
+     "id": "c04_10",
+     "clave": 7,
+     "texto": "Con los tres status al día, ya sabemos qué falta antes de empezar a ejecutar.",
+     "lamina": null,
+     "audio": 4.719,
+     "ini": 343.323,
+     "dur": 5.439
+    }
+   ],
+   "ini": 213.763,
+   "fin": 349.242
+  },
+  {
+   "titulo": "Los dos talleres",
+   "escenas": [
+    {
+     "id": "c05_01",
+     "clave": null,
+     "texto": "Etapa cuatro: los dos talleres. Mucho de lo que se instala en obra se fabrica antes. Con lo que definió Oficina técnica, se separa qué va al taller mecánico y qué va al taller civil.",
+     "lamina": {
+      "tipo": "etapa",
+      "n": 4,
+      "titulo": "Los dos talleres",
+      "filas": [
+       [
+        "Qué entra",
+        "Plano aprobado y material"
+       ],
+       [
+        "Quién",
+        "Taller mecánico y taller civil"
+       ],
+       [
+        "Qué sale",
+        "Formato 6 · Status de fabricaciones"
+       ]
+      ]
+     },
+     "audio": 10.908,
+     "ini": 350.042,
+     "dur": 11.628
+    },
+    {
+     "id": "c05_02",
+     "clave": null,
+     "texto": "El taller mecánico realiza actividades como estas: el corte y habilitado de planchas y perfiles; estructuras como pérgolas, coberturas y pórticos; barandas, escaleras y pasarelas; soportes, portones y paneles de cerco; los marcos y postes de señalética; y el arenado y la pintura. El taller civil realiza, por ejemplo, el habilitado de acero y el encofrado; los dados y pedestales de concreto; los buzones y cajas de registro, con sus tapas; sardineles y topes; losas y otros prefabricados; y el curado del concreto antes de trasladarlo.",
+     "lamina": {
+      "tipo": "dos",
+      "titulo": "Qué se hace en cada taller",
+      "cols": [
+       [
+        "Taller mecánico",
+        "taller",
+        [
+         [
+          "Corte y habilitado de planchas y perfiles",
+          "corte y habilitado"
+         ],
+         [
+          "Estructuras: pérgolas, coberturas, pórticos",
+          "estructuras como"
+         ],
+         [
+          "Barandas, escaleras y pasarelas",
+          "barandas"
+         ],
+         [
+          "Soportes, portones y paneles de cerco",
+          "soportes"
+         ],
+         [
+          "Marcos y postes de señalética",
+          "señalética"
+         ],
+         [
+          "Arenado y pintura",
+          "arenado"
+         ]
+        ]
+       ],
+       [
+        "Taller civil",
+        "caja",
+        [
+         [
+          "Habilitado de acero y encofrado",
+          "habilitado de acero"
+         ],
+         [
+          "Dados y pedestales de concreto",
+          "dados"
+         ],
+         [
+          "Buzones y cajas de registro, con sus tapas",
+          "buzones"
+         ],
+         [
+          "Sardineles y topes",
+          "sardineles"
+         ],
+         [
+          "Losas y otros prefabricados",
+          "losas"
+         ],
+         [
+          "Curado del concreto antes del traslado",
+          "curado"
+         ]
+        ]
+       ]
+      ],
+      "tag": null
+     },
+     "audio": 30.965,
+     "ini": 361.67,
+     "dur": 31.685
+    },
+    {
+     "id": "c05_03",
+     "clave": 3,
+     "texto": "Todo queda en el formato seis, el status de fabricaciones: qué pieza es, de qué servicio, en qué taller, con qué plano y cuándo llega a obra. Si en el camino aparece un trabajo nuevo, se agrega como una fila más.",
+     "lamina": null,
+     "audio": 12.521,
+     "ini": 393.355,
+     "dur": 13.241
+    },
+    {
+     "id": "c05_04",
+     "clave": 4,
+     "texto": "Una pieza entra al taller solo con plano aprobado y material. Se fabrica y, si el servicio lleva control de calidad, se revisa antes de salir. Recién entonces se programa su traslado a obra.",
+     "lamina": null,
+     "audio": 11.238,
+     "ini": 406.596,
+     "dur": 11.958
+    }
+   ],
+   "ini": 349.242,
+   "fin": 419.034
+  },
+  {
+   "titulo": "Ejecución",
+   "escenas": [
+    {
+     "id": "c06_01",
+     "clave": null,
+     "texto": "Etapa cinco: la ejecución. Aquí el trabajo sale a campo. Lo hace Supervisión operativa, y varias áreas la acompañan durante todo el servicio.",
+     "lamina": {
+      "tipo": "etapa",
+      "n": 5,
+      "titulo": "Ejecución",
+      "filas": [
+       [
+        "Qué entra",
+        "Documentos, planos, materiales, personal y equipos listos"
+       ],
+       [
+        "Quién",
+        "Supervisión operativa, con las áreas transversales"
+       ],
+       [
+        "Qué sale",
+        "Formatos 2, 7, 8 y 9"
+       ]
+      ]
+     },
+     "audio": 9.067,
+     "ini": 419.834,
+     "dur": 9.787
+    },
+    {
+     "id": "c06_02",
+     "clave": 1,
+     "texto": "Y aquí empieza el ciclo que se repite cada semana: ejecutar, hacer seguimiento, cerrar la semana y realizar la reportabilidad a gerencia.",
+     "lamina": null,
+     "audio": 8.173,
+     "ini": 429.621,
+     "dur": 8.893
+    },
+    {
+     "id": "c06_03",
+     "clave": 2,
+     "texto": "Planeamiento arma la programación semanal de cada servicio. Una tarea entra solo si tiene documento, plano, material, personal y equipo listos. Si algo falta, queda como restricción, con área y fecha.",
+     "lamina": null,
+     "audio": 11.407,
+     "ini": 438.514,
+     "dur": 12.127
+    },
+    {
+     "id": "c06_04",
+     "clave": null,
+     "texto": "Supervisión operativa no espera al mismo día para pedir. Días antes mira la programación de la semana que viene, y pide el personal, los materiales, las herramientas y los consumibles que va a necesitar. Así hay tiempo de habilitar al personal, Almacén alista el pedido y se programa el camión que lo lleva. Cuando llega el lunes, todo está en obra y nadie se queda esperando.",
+     "lamina": {
+      "tipo": "pasos",
+      "titulo": "El requerimiento de campo se pide días antes",
+      "items": [
+       [
+        "super",
+        "Mira la semana que viene",
+        "qué tareas hará",
+        "mira la programación"
+       ],
+       [
+        "doc",
+        "Pide personal, materiales y herramientas",
+        "días antes",
+        "pide el personal"
+       ],
+       [
+        "almacen",
+        "Almacén prepara",
+        "alista el pedido",
+        "Almacén"
+       ],
+       [
+        "equipos",
+        "Se traslada a obra",
+        "con movilidad programada",
+        "se programa"
+       ],
+       [
+        "check",
+        "Todo listo el lunes",
+        "sin esperar en campo",
+        "el lunes"
+       ]
+      ],
+      "pie": [
+       "Pedir el mismo día = perder el día",
+       "nadie se queda"
+      ],
+      "tag": null
+     },
+     "audio": 21.828,
+     "ini": 450.641,
+     "dur": 22.548
+    },
+    {
+     "id": "c06_05",
+     "clave": null,
+     "texto": "A su vez, Planeamiento coordina con Supervisión operativa el traslado a obra: los equipos, los materiales y herramientas, y las fabricaciones que salen de los talleres. Juntos definen qué día se necesita cada cosa y en qué movilidad va, según la programación.",
+     "lamina": {
+      "tipo": "coord",
+      "titulo": "Los traslados a obra se coordinan",
+      "izq": "planner",
+      "der": "super",
+      "items": [
+       [
+        "equipos",
+        "Equipos",
+        "los equipos"
+       ],
+       [
+        "caja",
+        "Materiales y herramientas",
+        "los materiales"
+       ],
+       [
+        "taller",
+        "Fabricaciones",
+        "las fabricaciones"
+       ],
+       [
+        "planner",
+        "Fecha y movilidad de cada traslado",
+        "qué día"
+       ]
+      ],
+      "pie": null,
+      "tag": null
+     },
+     "audio": 15.139,
+     "ini": 473.189,
+     "dur": 15.859
+    },
+    {
+     "id": "c06_06",
+     "clave": null,
+     "texto": "Y cada día, al terminar la jornada, Supervisión operativa llena el formato siete: el RDT, reporte diario de trabajo. Ahí anota los metrados que ejecutó en cada partida, el personal, los equipos y lo que frenó el trabajo. Todos los días lo envía a Planeamiento.",
+     "lamina": {
+      "tipo": "pasos",
+      "titulo": "Cada día, Supervisión operativa llena el RDT",
+      "items": [
+       [
+        "obra",
+        "Termina la jornada",
+        "en campo",
+        "al terminar"
+       ],
+       [
+        "super",
+        "Llena el RDT",
+        "formato 7, todos los días",
+        "llena el formato"
+       ],
+       [
+        "gerencia",
+        "Anota los metrados",
+        "lo ejecutado en cada partida",
+        "los metrados"
+       ],
+       [
+        "personal",
+        "Personal y equipos",
+        "y lo que frenó el trabajo",
+        "el personal"
+       ],
+       [
+        "planner",
+        "Lo envía a Planeamiento",
+        "cada día",
+        "lo envía"
+       ]
+      ],
+      "pie": [
+       "RDT · Reporte diario de trabajo",
+       "lo envía"
+      ],
+      "tag": null
+     },
+     "audio": 15.549,
+     "ini": 489.048,
+     "dur": 16.269
+    },
+    {
+     "id": "c06_07",
+     "clave": null,
+     "texto": "Mientras se ejecuta, cinco áreas acompañan de forma transversal: SSOMA, Administración, Equipos, Calidad y Oficina técnica. Su trabajo no termina en la preparación. Veamos qué hace cada una.",
+     "lamina": {
+      "tipo": "fichas",
+      "titulo": "Áreas transversales: acompañan toda la ejecución",
+      "area": "planner",
+      "items": [
+       [
+        "soma",
+        "SSOMA",
+        "",
+        "SSOMA"
+       ],
+       [
+        "admin",
+        "Administración",
+        "",
+        "Administración"
+       ],
+       [
+        "equipos",
+        "Equipos",
+        "",
+        "Equipos"
+       ],
+       [
+        "calidad",
+        "Calidad",
+        "",
+        "Calidad"
+       ],
+       [
+        "oficina",
+        "Oficina técnica",
+        "",
+        "Oficina técnica"
+       ]
+      ],
+      "pie": null,
+      "col": 2,
+      "tag": null
+     },
+     "audio": 12.022,
+     "ini": 505.317,
+     "dur": 12.742
+    },
+    {
+     "id": "c06_08",
+     "clave": null,
+     "texto": "SSOMA sigue todos los días. Da la charla antes de empezar y las capacitaciones, como trabajos en altura, riesgo eléctrico y bloqueo. Revisa los permisos y el IPERC de cada jornada. Inspecciona equipos, herramientas y equipos de protección. Controla la exposición del personal al ruido, al polvo y a la altura. Y levanta las observaciones del cliente. Si aparece un trabajo nuevo, prepara también su documentación.",
+     "lamina": {
+      "tipo": "fichas",
+      "titulo": "SSOMA durante la ejecución",
+      "area": "soma",
+      "items": [
+       [
+        "personal",
+        "Charlas diarias y capacitaciones",
+        "altura, eléctrico, bloqueo",
+        "charla"
+       ],
+       [
+        "doc",
+        "Permisos de trabajo",
+        "PETAR e IPERC del día",
+        "permisos"
+       ],
+       [
+        "check",
+        "Inspecciones",
+        "equipos, herramientas y EPP",
+        "Inspecciona"
+       ],
+       [
+        "alerta",
+        "Exposición del personal",
+        "ruido, polvo, altura",
+        "exposición"
+       ],
+       [
+        "calidad",
+        "Observaciones del cliente",
+        "se levantan con evidencia",
+        "levanta"
+       ],
+       [
+        "plano",
+        "PETS nuevos",
+        "si aparece otro trabajo",
+        "un trabajo nuevo"
+       ]
+      ],
+      "pie": null,
+      "col": 2,
+      "tag": "TRANSVERSAL"
+     },
+     "audio": 24.505,
+     "ini": 518.059,
+     "dur": 25.225
+    },
+    {
+     "id": "c06_09",
+     "clave": null,
+     "texto": "Administración verifica que los pases sigan activos, tanto los del personal como los de las movilidades. Gestiona el traslado del personal a mina, según la programación. Habilita el ingreso del personal nuevo y de los reemplazos, y mantiene al día los documentos de cada unidad.",
+     "lamina": {
+      "tipo": "fichas",
+      "titulo": "Administración durante la ejecución",
+      "area": "admin",
+      "items": [
+       [
+        "check",
+        "Pases activos",
+        "del personal y de las movilidades",
+        "sigan activos"
+       ],
+       [
+        "jefatura",
+        "Traslado del personal a mina",
+        "ida y regreso, según la programación",
+        "traslado del personal"
+       ],
+       [
+        "personal",
+        "Ingresos y reemplazos",
+        "cursos, exámenes y pase",
+        "personal nuevo"
+       ],
+       [
+        "equipos",
+        "Movilidades",
+        "documentos de cada unidad",
+        "documentos"
+       ]
+      ],
+      "pie": null,
+      "col": 2,
+      "tag": "TRANSVERSAL"
+     },
+     "audio": 15.613,
+     "ini": 543.284,
+     "dur": 16.333
+    },
+    {
+     "id": "c06_10",
+     "clave": null,
+     "texto": "Equipos programa la maquinaria para todos los servicios: el camión baranda que lleva piezas y materiales, el volquete y la retroexcavadora. También asegura que cada equipo tenga su operador habilitado, su mantenimiento y su inspección. Un equipo sin operador es un equipo que no está.",
+     "lamina": {
+      "tipo": "fichas",
+      "titulo": "Equipos durante la ejecución",
+      "area": "equipos",
+      "items": [
+       [
+        "equipos",
+        "Camión baranda",
+        "piezas y materiales a obra",
+        "camión baranda"
+       ],
+       [
+        "equipos",
+        "Volquete",
+        "tierra y agregados",
+        "volquete"
+       ],
+       [
+        "taller",
+        "Retroexcavadora",
+        "zanjas y excavaciones",
+        "retroexcavadora"
+       ],
+       [
+        "personal",
+        "Operador habilitado",
+        "sin operador no hay equipo",
+        "operador"
+       ],
+       [
+        "check",
+        "Mantenimiento e inspección",
+        "unidad operativa y aprobada",
+        "mantenimiento"
+       ]
+      ],
+      "pie": null,
+      "col": 2,
+      "tag": "TRANSVERSAL"
+     },
+     "audio": 16.103,
+     "ini": 559.617,
+     "dur": 16.823
+    },
+    {
+     "id": "c06_11",
+     "clave": 6,
+     "texto": "Calidad trabaja por servicio. En el formato ocho están los servicios que llevan control de calidad y, en cada uno, sus controles: resistencia del concreto, verticalidad, pruebas eléctricas. Cada control se hace cuando su tarea llega a ese punto, y queda conforme u observado.",
+     "lamina": null,
+     "audio": 16.231,
+     "ini": 576.44,
+     "dur": 16.951
+    },
+    {
+     "id": "c06_12",
+     "clave": null,
+     "texto": "Oficina técnica tampoco termina con los primeros planos. Durante la ejecución aparecen cambios: campo encuentra algo distinto al plano, o el cliente pide un adicional. Entonces dibuja el plano nuevo, calcula el metrado y el costo, pide el material que falta y hace las consultas al cliente por escrito.",
+     "lamina": {
+      "tipo": "fichas",
+      "titulo": "Oficina técnica durante la ejecución",
+      "area": "oficina",
+      "items": [
+       [
+        "plano",
+        "Planos nuevos o corregidos",
+        "lo que campo encuentra distinto",
+        "distinto al plano"
+       ],
+       [
+        "costos",
+        "Adicionales",
+        "metrado, costo y plazo",
+        "adicional"
+       ],
+       [
+        "doc",
+        "Requerimiento del adicional",
+        "su material principal",
+        "material"
+       ],
+       [
+        "cliente",
+        "Consultas al cliente",
+        "definiciones por escrito",
+        "consultas"
+       ]
+      ],
+      "pie": null,
+      "col": 2,
+      "tag": "TRANSVERSAL"
+     },
+     "audio": 18.096,
+     "ini": 593.391,
+     "dur": 18.816
+    },
+    {
+     "id": "c06_13",
+     "clave": 7,
+     "texto": "A ese conjunto de pasos se le llama gestión del cambio, y la encargada es Oficina técnica. El cliente pide algo distinto, se registra, se evalúa cuánto cuesta y cuántos días suma, se aprueba, y recién se ejecuta. Todo queda en el formato nueve.",
+     "lamina": null,
+     "audio": 14.025,
+     "ini": 612.207,
+     "dur": 14.745
+    }
+   ],
+   "ini": 419.034,
+   "fin": 627.432
+  },
+  {
+   "titulo": "Seguimiento",
+   "escenas": [
+    {
+     "id": "c07_01",
+     "clave": null,
+     "texto": "Etapa seis: el seguimiento. Lo realiza Planeamiento, todos los días, al mismo tiempo que la ejecución. Su trabajo no termina al programar: mantiene la información al día y coordina, para que el trabajo sea continuo.",
+     "lamina": {
+      "tipo": "etapa",
+      "n": 6,
+      "titulo": "Seguimiento",
+      "filas": [
+       [
+        "Qué entra",
+        "El RDT de cada día y la programación"
+       ],
+       [
+        "Quién",
+        "Planeamiento"
+       ],
+       [
+        "Qué sale",
+        "Cronograma, restricciones y status al día"
+       ]
+      ]
+     },
+     "audio": 13.601,
+     "ini": 628.232,
+     "dur": 14.321
+    },
+    {
+     "id": "c07_02",
+     "clave": null,
+     "texto": "Durante el seguimiento, Planeamiento realiza seis actividades. Uno, inserta en el cronograma los metrados del RDT. Dos, actualiza el status de fabricaciones. Tres, actualiza el status de procura, en los requerimientos máster. Cuatro, controla las restricciones. Cinco, coordina con Supervisión operativa los traslados a campo. Y seis, programa la semana siguiente y revisa la curva S. Veamos cada una.",
+     "lamina": {
+      "tipo": "fichas",
+      "titulo": "Qué hace Planeamiento durante el seguimiento",
+      "area": "planner",
+      "items": [
+       [
+        "excel",
+        "1 · Inserta los metrados",
+        "del RDT al cronograma",
+        "Uno"
+       ],
+       [
+        "taller",
+        "2 · Actualiza fabricaciones",
+        "lo que hacen los talleres",
+        "Dos"
+       ],
+       [
+        "logistica",
+        "3 · Actualiza procura",
+        "requerimientos máster",
+        "Tres"
+       ],
+       [
+        "alerta",
+        "4 · Controla restricciones",
+        "con área y fecha",
+        "Cuatro"
+       ],
+       [
+        "equipos",
+        "5 · Coordina con Supervisión",
+        "traslados a campo",
+        "Cinco"
+       ],
+       [
+        "planner",
+        "6 · Programa lo que sigue",
+        "y revisa la curva S",
+        "Y seis"
+       ]
+      ],
+      "pie": null,
+      "col": 2,
+      "tag": null
+     },
+     "audio": 24.783,
+     "ini": 642.553,
+     "dur": 25.503
+    },
+    {
+     "id": "c07_03",
+     "clave": null,
+     "texto": "Primera actividad. Supervisión operativa envía el RDT de cada día. Planeamiento lo revisa, inserta esos metrados en el cronograma de avance, y compara lo ejecutado con lo programado. Si algo se atrasa, se sabe ese mismo día.",
+     "lamina": {
+      "tipo": "pasos",
+      "titulo": "1 · Del RDT al cronograma de avance",
+      "items": [
+       [
+        "super",
+        "Supervisión envía el RDT",
+        "cada día",
+        "Supervisión operativa envía"
+       ],
+       [
+        "planner",
+        "Planeamiento lo revisa",
+        "partida por partida",
+        "lo revisa"
+       ],
+       [
+        "excel",
+        "Inserta los metrados",
+        "en el cronograma de avance",
+        "inserta"
+       ],
+       [
+        "gerencia",
+        "Compara",
+        "ejecutado contra programado",
+        "compara"
+       ],
+       [
+        "alerta",
+        "Detecta el atraso",
+        "ese mismo día",
+        "Si algo"
+       ]
+      ],
+      "pie": null,
+      "tag": "PLANEAMIENTO"
+     },
+     "audio": 13.636,
+     "ini": 668.056,
+     "dur": 14.356
+    },
+    {
+     "id": "c07_04",
+     "clave": 1,
+     "texto": "Así queda el cronograma, con el avance de cada tarea, día por día. Los metrados son los reales, los que Supervisión operativa reportó en el RDT.",
+     "lamina": null,
+     "audio": 8.731,
+     "ini": 682.412,
+     "dur": 9.451
+    },
+    {
+     "id": "c07_05",
+     "clave": null,
+     "texto": "Segunda actividad: el status de fabricaciones. Planeamiento consulta a los dos talleres y revisa cada pieza: su plano, su material y su avance. Actualiza el formato seis, con la fecha en que llega a obra, y programa el traslado de lo que ya está listo. Si una pieza se atrasa, pasa a restricción.",
+     "lamina": {
+      "tipo": "pasos",
+      "titulo": "2 · Actualiza el status de fabricaciones",
+      "items": [
+       [
+        "taller",
+        "Consulta a los talleres",
+        "mecánico y civil",
+        "consulta"
+       ],
+       [
+        "plano",
+        "Revisa cada pieza",
+        "plano, material y avance",
+        "revisa"
+       ],
+       [
+        "excel",
+        "Actualiza el formato 6",
+        "avance y fecha de llegada",
+        "Actualiza"
+       ],
+       [
+        "equipos",
+        "Programa el traslado",
+        "de lo que ya está listo",
+        "programa"
+       ],
+       [
+        "alerta",
+        "Si se atrasa",
+        "pasa a restricción",
+        "Si una pieza"
+       ]
+      ],
+      "pie": null,
+      "tag": "PLANEAMIENTO"
+     },
+     "audio": 17.932,
+     "ini": 691.863,
+     "dur": 18.652
+    },
+    {
+     "id": "c07_06",
+     "clave": null,
+     "texto": "Tercera actividad: el status de procura. Planeamiento consulta a Procura y revisa cada requerimiento: si está cotizado, comprado o en camino. Actualiza el formato cinco, con su fecha de llegada, y confirma con Almacén lo que ya llegó. Si un material se atrasa, también pasa a restricción.",
+     "lamina": {
+      "tipo": "pasos",
+      "titulo": "3 · Actualiza el status de procura",
+      "items": [
+       [
+        "logistica",
+        "Consulta a Procura",
+        "cómo va cada compra",
+        "consulta"
+       ],
+       [
+        "caja",
+        "Revisa cada pedido",
+        "cotizado, comprado o en camino",
+        "revisa"
+       ],
+       [
+        "excel",
+        "Actualiza el formato 5",
+        "estado y fecha de llegada",
+        "Actualiza"
+       ],
+       [
+        "almacen",
+        "Confirma con Almacén",
+        "qué ya llegó",
+        "confirma"
+       ],
+       [
+        "alerta",
+        "Si se atrasa",
+        "pasa a restricción",
+        "Si un material"
+       ]
+      ],
+      "pie": null,
+      "tag": "PLANEAMIENTO"
+     },
+     "audio": 17.537,
+     "ini": 710.515,
+     "dur": 18.257
+    },
+    {
+     "id": "c07_07",
+     "clave": 2,
+     "texto": "Con eso, Planeamiento tiene al día todos los status: documentos, planos, requerimientos, fabricaciones, calidad y cambios. Lo que se atrasa se vuelve una restricción, antes de que frene el trabajo.",
+     "lamina": null,
+     "audio": 11.964,
+     "ini": 728.772,
+     "dur": 12.684
+    },
+    {
+     "id": "c07_08",
+     "clave": null,
+     "texto": "Cuarta actividad: las restricciones. Una restricción no es una queja: es un compromiso. Se escribe qué falta, qué tarea se detiene, qué área lo resuelve y para cuándo. Planeamiento la revisa todos los días, hasta que se levanta y la tarea puede entrar a la semana. Si se vence, sube al dashboard.",
+     "lamina": {
+      "tipo": "pasos",
+      "titulo": "4 · Controla las restricciones",
+      "items": [
+       [
+        "alerta",
+        "Se detecta",
+        "qué falta",
+        "qué falta"
+       ],
+       [
+        "planner",
+        "Se registra",
+        "qué tarea frena",
+        "qué tarea"
+       ],
+       [
+        "jefatura",
+        "Se asigna",
+        "área responsable",
+        "qué área"
+       ],
+       [
+        "doc",
+        "Se fija fecha",
+        "compromiso",
+        "para cuándo"
+       ],
+       [
+        "check",
+        "Se levanta",
+        "la tarea puede entrar",
+        "se levanta"
+       ]
+      ],
+      "pie": [
+       "Vencida: la ve gerencia",
+       "Si se vence"
+      ],
+      "tag": "PLANEAMIENTO"
+     },
+     "audio": 17.506,
+     "ini": 741.456,
+     "dur": 18.226
+    },
+    {
+     "id": "c07_09",
+     "clave": 3,
+     "texto": "Por ejemplo: a media semana el cliente pide mover la ubicación. El plano vuelve a revisión y el montaje de correas se detiene. Ese mismo día se sabe quién lo resuelve y para cuándo.",
+     "lamina": null,
+     "audio": 10.85,
+     "ini": 759.682,
+     "dur": 11.57
+    },
+    {
+     "id": "c07_10",
+     "clave": null,
+     "texto": "Quinta actividad: coordinar con Supervisión operativa, de manera directa y todos los días. Se coordinan los traslados a campo de equipos, materiales, herramientas y fabricaciones. Se aclaran los metrados del RDT. Se revisan las restricciones. Y se acuerda la programación de la semana siguiente.",
+     "lamina": {
+      "tipo": "coord",
+      "titulo": "5 · Coordina con Supervisión operativa",
+      "izq": "planner",
+      "der": "super",
+      "items": [
+       [
+        "equipos",
+        "Traslados a campo",
+        "los traslados"
+       ],
+       [
+        "gerencia",
+        "Metrados del RDT",
+        "los metrados"
+       ],
+       [
+        "alerta",
+        "Restricciones",
+        "las restricciones"
+       ],
+       [
+        "planner",
+        "Programación de la semana siguiente",
+        "la programación"
+       ]
+      ],
+      "pie": null,
+      "tag": null
+     },
+     "audio": 18.316,
+     "ini": 771.252,
+     "dur": 19.036
+    },
+    {
+     "id": "c07_11",
+     "clave": null,
+     "texto": "Sexta actividad: la semana siguiente. Se programa con lo que realmente hay en campo. Primero se mira el campo y su avance. Después, lo que quedó pendiente. Luego, qué tareas ya no tienen restricciones, y si alcanzan la gente y los equipos. Así la programación queda acordada con Supervisión operativa, y no solo propuesta.",
+     "lamina": {
+      "tipo": "pasos",
+      "titulo": "6 · Programa la semana siguiente",
+      "items": [
+       [
+        "obra",
+        "Cómo está el campo",
+        "avance real",
+        "se mira el campo"
+       ],
+       [
+        "x",
+        "Qué quedó pendiente",
+        "entra primero",
+        "lo que quedó"
+       ],
+       [
+        "check",
+        "Qué está listo",
+        "sin restricciones",
+        "qué tareas"
+       ],
+       [
+        "equipos",
+        "Gente y equipos",
+        "alcanzan o no",
+        "la gente"
+       ],
+       [
+        "planner",
+        "Programación acordada",
+        "con Supervisión operativa",
+        "queda acordada"
+       ]
+      ],
+      "pie": null,
+      "tag": "PLANEAMIENTO"
+     },
+     "audio": 19.042,
+     "ini": 790.288,
+     "dur": 19.762
+    },
+    {
+     "id": "c07_12",
+     "clave": null,
+     "texto": "Por último, Planeamiento revisa la curva S. Si estamos en la meta, se sigue el plan. Si hay un atraso pequeño, de una sola semana, se absorbe en la siguiente. Solo cuando el atraso se acumula, se propone un plan de recuperación, y eso se ve en el cierre de semana.",
+     "lamina": {
+      "tipo": "tabla",
+      "titulo": "La curva S avisa si hace falta un plan de recuperación",
+      "cab": [
+       "Qué muestra la curva S",
+       "Qué se hace"
+      ],
+      "filas": [
+       [
+        "Vamos en la meta o por encima",
+        "Se sigue el plan",
+        "en la meta"
+       ],
+       [
+        "Un atraso pequeño, de una semana",
+        "Se absorbe en la semana siguiente",
+        "Si hay un atraso pequeño"
+       ],
+       [
+        "El atraso se acumula",
+        "Se propone un plan de recuperación",
+        "se acumula"
+       ]
+      ],
+      "pie": null,
+      "tag": null
+     },
+     "audio": 15.139,
+     "ini": 810.05,
+     "dur": 15.859
+    }
+   ],
+   "ini": 627.432,
+   "fin": 826.389
+  },
+  {
+   "titulo": "Cierre de semana",
+   "escenas": [
+    {
+     "id": "c08_01",
+     "clave": null,
+     "texto": "Etapa siete: el cierre de semana. Cada sábado se revisan todos los servicios: se compara lo que se prometió con lo que se hizo, y se ve cuál necesita atención.",
+     "lamina": {
+      "tipo": "etapa",
+      "n": 7,
+      "titulo": "Cierre de semana",
+      "filas": [
+       [
+        "Qué entra",
+        "El avance real de la semana"
+       ],
+       [
+        "Quién",
+        "Planeamiento, con Jefatura de proyectos"
+       ],
+       [
+        "Qué sale",
+        "Formatos 10 y 11, y alertas"
+       ]
+      ]
+     },
+     "audio": 10.124,
+     "ini": 827.189,
+     "dur": 10.844
+    },
+    {
+     "id": "c08_02",
+     "clave": 1,
+     "texto": "En este ejemplo, la meta era cuarenta y tres por ciento y vamos en treinta y nueve. De cinco tareas se cumplieron tres: eso es un PPC de sesenta por ciento.",
+     "lamina": null,
+     "audio": 9.346,
+     "ini": 838.033,
+     "dur": 10.066
+    },
+    {
+     "id": "c08_03",
+     "clave": 2,
+     "texto": "Cada tarea no cumplida lleva su causa y su área responsable. Lo pendiente pasa a la semana siguiente. La línea base no cambia: el atraso queda a la vista.",
+     "lamina": null,
+     "audio": 9.456,
+     "ini": 848.099,
+     "dur": 10.176
+    },
+    {
+     "id": "c08_04",
+     "clave": null,
+     "texto": "Pero la semana siguiente ya tenía sus propias tareas. Si entran las pendientes, no alcanza la gente ni los equipos, y algunas tareas de esa semana salen y se corren a la que sigue. Si esto se repite, el atraso se empuja semana tras semana, hasta el final del servicio.",
+     "lamina": {
+      "tipo": "corrimiento",
+      "titulo": "Lo pendiente entra y empuja lo que sigue",
+      "marcas": [
+       "ya tenía",
+       "entran las pendientes",
+       "salen y se corren",
+       "se empuja"
+      ]
+     },
+     "audio": 14.98,
+     "ini": 858.275,
+     "dur": 15.7
+    },
+    {
+     "id": "c08_05",
+     "clave": 3,
+     "texto": "Eso se hace con todos los servicios, y se actualizan en el formato diez, el máster: un solo Excel, uno debajo del otro. Aquí se ven diez servicios ficticios, cada uno con su meta, su avance real y su situación.",
+     "lamina": null,
+     "audio": 12.632,
+     "ini": 873.975,
+     "dur": 13.352
+    },
+    {
+     "id": "c08_06",
+     "clave": 5,
+     "texto": "Del máster salen las métricas, y se ven en el formato once, el dashboard: meta, real, PPC, causas, restricciones vencidas y controles de calidad conformes.",
+     "lamina": null,
+     "audio": 9.514,
+     "ini": 887.327,
+     "dur": 10.234
+    },
+    {
+     "id": "c08_07",
+     "clave": null,
+     "texto": "Con todos los servicios a la vista, se pone la alerta. Los que están en la meta siguen igual. Los que tienen un atraso pequeño quedan en observación. Y los que ya acumulan un atraso grande son los que deben entrar a un plan de recuperación.",
+     "lamina": {
+      "tipo": "alerta",
+      "titulo": "Qué servicio se está retrasando demasiado",
+      "marcas": [
+       "en la meta",
+       "atraso pequeño",
+       "atraso grande"
+      ]
+     },
+     "audio": 13.189,
+     "ini": 897.561,
+     "dur": 13.909
+    },
+    {
+     "id": "c08_08",
+     "clave": null,
+     "texto": "Recién aquí se propone el plan de recuperación, y solo para esos servicios. Se cuenta cuántos días se perdieron y cuáles mueven la fecha de entrega. Se propone la medida: más cuadrilla, un turno adicional, otro frente u otro equipo. Se coordina con Jefatura de proyectos, para asegurar los recursos. Y se mide cada sábado, hasta volver a la línea base.",
+     "lamina": {
+      "tipo": "pasos",
+      "titulo": "Plan de recuperación, solo para esos servicios",
+      "items": [
+       [
+        "alerta",
+        "Días perdidos",
+        "cuántos y en qué tareas",
+        "cuántos días"
+       ],
+       [
+        "gerencia",
+        "Prioridad",
+        "lo que mueve la entrega",
+        "cuáles mueven"
+       ],
+       [
+        "personal",
+        "Medidas",
+        "cuadrilla, turno, frente o equipo",
+        "Se propone"
+       ],
+       [
+        "jefatura",
+        "Jefatura de proyectos",
+        "coordina y aprueba",
+        "Se coordina"
+       ],
+       [
+        "planner",
+        "Nueva fecha",
+        "se mide cada sábado",
+        "se mide"
+       ]
+      ],
+      "pie": null,
+      "tag": null
+     },
+     "audio": 20.138,
+     "ini": 911.47,
+     "dur": 20.858
+    }
+   ],
+   "ini": 826.389,
+   "fin": 932.808
+  },
+  {
+   "titulo": "Reportabilidad a gerencia",
+   "escenas": [
+    {
+     "id": "c09_01",
+     "clave": null,
+     "texto": "Etapa ocho: la reportabilidad a gerencia. Consiste en enviar a gerencia un informe semanal, por correo, con la situación de todos los servicios.",
+     "lamina": {
+      "tipo": "etapa",
+      "n": 8,
+      "titulo": "Reportabilidad a gerencia",
+      "filas": [
+       [
+        "Qué entra",
+        "El dashboard de la semana"
+       ],
+       [
+        "Quién",
+        "Planeamiento"
+       ],
+       [
+        "Qué sale",
+        "Formato 12 · Reporte semanal a gerencia"
+       ]
+      ]
+     },
+     "audio": 8.789,
+     "ini": 933.608,
+     "dur": 9.509
+    },
+    {
+     "id": "c09_02",
+     "clave": 2,
+     "texto": "Ese informe es el formato doce, el reporte semanal. Dice cómo va cada servicio, qué no se cumplió y por qué. También identifica qué área causó el retraso en cada servicio. Y termina con lo que hay que decidir.",
+     "lamina": null,
+     "audio": 11.633,
+     "ini": 943.117,
+     "dur": 12.353
+    },
+    {
+     "id": "c09_03",
+     "clave": null,
+     "texto": "Veamos ese cuadro. La pasarela se atrasó por planos sin aprobar: responde Oficina técnica. La poza, porque no llegó la geomembrana: Procura. El comedor, por los pases a mina: Administración. Y el cerco, por documentos observados: SSOMA. Sirve para identificar la causa del no cumplimiento, y para que cada área sepa qué tiene que resolver.",
+     "lamina": {
+      "tipo": "tabla",
+      "titulo": "El reporte identifica el área que causó el retraso",
+      "cab": [
+       "Servicio",
+       "Qué lo frenó",
+       "Área",
+       "Qué se le pide"
+      ],
+      "filas": [
+       [
+        "Pasarela de faja",
+        "Planos sin aprobar",
+        "Oficina técnica",
+        "Cerrar la aprobación",
+        "La pasarela"
+       ],
+       [
+        "Poza con geomembrana",
+        "Material sin llegar",
+        "Procura",
+        "Fecha de llegada",
+        "La poza"
+       ],
+       [
+        "Ampliación de comedor",
+        "Pases a mina",
+        "Administración",
+        "Habilitar los pases",
+        "El comedor"
+       ],
+       [
+        "Cerco de bombeo",
+        "Documentos observados",
+        "SSOMA",
+        "Levantar observaciones",
+        "el cerco"
+       ]
+      ],
+      "pie": [
+       "Un área, un pedido y una fecha",
+       "sepa qué tiene"
+      ],
+      "tag": null
+     },
+     "audio": 21.608,
+     "ini": 955.47,
+     "dur": 22.328
+    },
+    {
+     "id": "c09_04",
+     "clave": 3,
+     "texto": "El correo sale de una plantilla predeterminada, que toma los datos del dashboard. Además de lo que se lee en el correo, trae un enlace que abre el dashboard económico, con el avance y el costo de cada servicio. Planeamiento lo revisa y lo envía a gerencia por correo, cada fin de semana.",
+     "lamina": null,
+     "audio": 15.565,
+     "ini": 977.798,
+     "dur": 16.285
+    },
+    {
+     "id": "c09_05",
+     "clave": 1,
+     "texto": "Y cada reporte se guarda en una base de datos. Así queda el histórico, semana a semana, y se ve si vamos mejorando o si las mismas causas se repiten.",
+     "lamina": null,
+     "audio": 8.62,
+     "ini": 994.083,
+     "dur": 9.34
+    },
+    {
+     "id": "c09_06",
+     "clave": null,
+     "texto": "Con esa base de datos se cierra el círculo. La información se guarda. Se revisa qué causas se repiten, y en qué áreas. Se aprende de lo que funcionó y de lo que no. Y cada semana se propone una mejora para la siguiente.",
+     "lamina": {
+      "tipo": "pasos",
+      "titulo": "Para qué sirve el histórico",
+      "items": [
+       [
+        "excel",
+        "Se guarda",
+        "cada semana, en la base de datos",
+        "se guarda"
+       ],
+       [
+        "gerencia",
+        "Se revisa",
+        "qué causas se repiten",
+        "Se revisa"
+       ],
+       [
+        "doc",
+        "Se aprende",
+        "qué funcionó y qué no",
+        "Se aprende"
+       ],
+       [
+        "check",
+        "Se propone",
+        "una mejora cada semana",
+        "se propone"
+       ]
+      ],
+      "pie": null,
+      "tag": null
+     },
+     "audio": 12.463,
+     "ini": 1003.423,
+     "dur": 13.183
+    },
+    {
+     "id": "c09_07",
+     "clave": 4,
+     "texto": "Y el lunes, el ciclo vuelve a la etapa cinco, hasta entregar el servicio.",
+     "lamina": null,
+     "audio": 4.342,
+     "ini": 1016.606,
+     "dur": 5.062
+    }
+   ],
+   "ini": 932.808,
+   "fin": 1022.148
+  },
+  {
+   "titulo": "Los doce formatos",
+   "escenas": [
+    {
+     "id": "c10_01",
+     "clave": 1,
+     "texto": "En resumen, son ocho etapas. Las cuatro primeras preparan el servicio. Las otras cuatro se repiten cada semana, hasta terminarlo.",
+     "lamina": null,
+     "audio": 7.895,
+     "ini": 1022.948,
+     "dur": 8.615
+    },
+    {
+     "id": "c10_02",
+     "clave": 2,
+     "texto": "Y estos son los doce formatos. Uno, status de servicios. Dos, cronograma de avance. Tres, documentación de SSOMA. Cuatro, ingeniería. Cinco, requerimientos máster. Seis, fabricaciones.",
+     "lamina": null,
+     "audio": 11.308,
+     "ini": 1031.563,
+     "dur": 12.028
+    },
+    {
+     "id": "c10_03",
+     "clave": 3,
+     "texto": "Siete, el RDT, reporte diario de trabajo. Ocho, control de calidad. Nueve, gestión del cambio. Diez, el máster de seis semanas. Once, el dashboard. Y doce, el reporte semanal, que Planeamiento envía a gerencia por correo.",
+     "lamina": null,
+     "audio": 13.305,
+     "ini": 1043.591,
+     "dur": 14.025
+    }
+   ],
+   "ini": 1022.148,
+   "fin": 1058.096
+  },
+  {
+   "titulo": "Ejemplo: un servicio nuevo",
+   "escenas": [
+    {
+     "id": "c11_01",
+     "clave": 1,
+     "texto": "Ahora apliquemos todo a un caso. Ya tenemos diez servicios en marcha, y se adjudica uno más: una caseta de control de acceso vehicular. Su contrato es de setenta días. Vamos etapa por etapa.",
+     "lamina": null,
+     "audio": 11.865,
+     "ini": 1058.896,
+     "dur": 12.585
+    },
+    {
+     "id": "c11_02",
+     "clave": null,
+     "texto": "Etapa uno. Jefatura crea el grupo de la caseta. Costos sube el presupuesto, el alcance, que incluye cimentación, estructura, paneles y electricidad, y la orden, con setenta días. Planeamiento la registra en el formato uno, como el servicio once.",
+     "lamina": {
+      "tipo": "fichas",
+      "titulo": "Etapa 1 · La caseta se adjudica",
+      "area": "jefatura",
+      "items": [
+       [
+        "chat",
+        "Grupo «Caseta de control»",
+        "todas las áreas dentro",
+        "crea el grupo"
+       ],
+       [
+        "costos",
+        "Presupuesto",
+        "15 tareas y sus metrados",
+        "presupuesto"
+       ],
+       [
+        "doc",
+        "Alcance",
+        "caseta, cimentación y electricidad",
+        "alcance"
+       ],
+       [
+        "check",
+        "Orden de servicio",
+        "70 días de plazo",
+        "orden"
+       ],
+       [
+        "excel",
+        "Formato 1",
+        "servicio 11 · Adjudicación",
+        "formato uno"
+       ]
+      ],
+      "pie": null,
+      "col": 2,
+      "tag": "EJEMPLO"
+     },
+     "audio": 13.973,
+     "ini": 1071.481,
+     "dur": 14.693
+    },
+    {
+     "id": "c11_03",
+     "clave": 2,
+     "texto": "Etapa dos. La caseta ya figura en el status de servicios, junto a las demás. Oficina técnica define su ingeniería y SSOMA sus documentos y permisos. Con esa información, Planeamiento arma el cronograma de avance, dentro de los setenta días del contrato.",
+     "lamina": null,
+     "audio": 14.936,
+     "ini": 1086.174,
+     "dur": 15.656
+    },
+    {
+     "id": "c11_04",
+     "clave": null,
+     "texto": "Se divide en cinco entregables: los preliminares; la cimentación, con seis dados de concreto; la estructura; los paneles con las instalaciones eléctricas; y el cierre. Por su alcance, Planeamiento identifica que requiere control de calidad, y el área de Calidad define cuatro controles.",
+     "lamina": {
+      "tipo": "tabla",
+      "titulo": "Etapa 2 · Su cronograma, por entregables",
+      "cab": [
+       "Entregable",
+       "Qué incluye",
+       "Fecha prevista"
+      ],
+      "filas": [
+       [
+        "1 · Preliminares",
+        "PETS, pases, trazo y planos",
+        "06.03",
+        "preliminares"
+       ],
+       [
+        "2 · Cimentación",
+        "Excavación y 6 dados de concreto",
+        "13.03",
+        "cimentación"
+       ],
+       [
+        "3 · Estructura",
+        "Compra, fabricación, pintura y montaje",
+        "03.04",
+        "la estructura"
+       ],
+       [
+        "4 · Paneles e instalaciones",
+        "Paneles, cobertura y electricidad",
+        "10.04",
+        "los paneles"
+       ],
+       [
+        "5 · Cierre y entrega",
+        "Limpieza, protocolos y entrega",
+        "17.04",
+        "el cierre"
+       ]
+      ],
+      "pie": [
+       "Lleva calidad: 4 controles",
+       "cuatro controles"
+      ],
+      "tag": "EJEMPLO"
+     },
+     "audio": 16.591,
+     "ini": 1101.83,
+     "dur": 17.311
+    },
+    {
+     "id": "c11_05",
+     "clave": null,
+     "texto": "Planeamiento realiza el cronograma de avance de la caseta, con diez semanas y sus cinco entregables. Y lo arma con todas sus hojas: la línea base, las seis semanas, la programación semanal, las restricciones, el PPC y la curva S. Con este cronograma se trabaja hasta la entrega.",
+     "lamina": {
+      "tipo": "gantt",
+      "titulo": "Etapa 2 · Su cronograma de avance",
+      "filas": [
+       [
+        "Preliminares",
+        1,
+        4
+       ],
+       [
+        "Cimentación",
+        3,
+        5
+       ],
+       [
+        "Estructura",
+        2,
+        7
+       ],
+       [
+        "Paneles e instalaciones",
+        2,
+        9
+       ],
+       [
+        "Cierre y entrega",
+        7,
+        10
+       ]
+      ],
+      "hojas": [
+       [
+        "Línea base",
+        "la línea base"
+       ],
+       [
+        "6 semanas",
+        "las seis semanas"
+       ],
+       [
+        "Programación semanal",
+        "la programación semanal"
+       ],
+       [
+        "Restricciones",
+        "las restricciones"
+       ],
+       [
+        "PPC",
+        "el PPC"
+       ],
+       [
+        "Curva S",
+        "la curva S"
+       ]
+      ],
+      "tag": "EJEMPLO"
+     },
+     "audio": 16.554,
+     "ini": 1119.141,
+     "dur": 17.274
+    },
+    {
+     "id": "c11_06",
+     "clave": null,
+     "texto": "Etapa tres. SSOMA prepara el FOCAM, la matriz IPERC y los planes de seguridad y de emergencias. El PETS de excavación y montaje lo ve Oficina técnica, que esta vez lo delega a Supervisión operativa. Y Administración tramita los pases de ocho personas y de las unidades que van a entrar.",
+     "lamina": {
+      "tipo": "fichas",
+      "titulo": "Etapa 3 · SSOMA prepara la caseta",
+      "area": "soma",
+      "items": [
+       [
+        "doc",
+        "FOCAM",
+        "del servicio",
+        "FOCAM"
+       ],
+       [
+        "alerta",
+        "Matriz IPERC",
+        "excavación, izaje, electricidad",
+        "IPERC"
+       ],
+       [
+        "soma",
+        "Planes",
+        "seguridad y emergencias",
+        "los planes"
+       ],
+       [
+        "doc",
+        "PETS",
+        "de excavación y montaje",
+        "El PETS"
+       ],
+       [
+        "admin",
+        "Pases",
+        "8 personas y sus movilidades",
+        "Administración"
+       ]
+      ],
+      "pie": null,
+      "col": 2,
+      "tag": "EJEMPLO"
+     },
+     "audio": 16.591,
+     "ini": 1136.415,
+     "dur": 17.311
+    },
+    {
+     "id": "c11_07",
+     "clave": null,
+     "texto": "En Ingeniería, Oficina técnica dibuja cuatro planos, de la caseta y de su cimentación. Como se va a excavar, también gestiona el VAPE. Los planos los revisa y los aprueba el cliente. Mientras no estén aprobados, no se excava ni se fabrica.",
+     "lamina": {
+      "tipo": "fichas",
+      "titulo": "Etapa 3 · Ingeniería: los planos y el VAPE",
+      "area": "oficina",
+      "items": [
+       [
+        "plano",
+        "4 planos",
+        "caseta y cimentación",
+        "cuatro planos"
+       ],
+       [
+        "doc",
+        "VAPE",
+        "lo gestiona Oficina técnica",
+        "el VAPE"
+       ],
+       [
+        "cliente",
+        "Aprobación del cliente",
+        "de cada plano",
+        "el cliente"
+       ],
+       [
+        "taller",
+        "Qué espera",
+        "excavación y fabricación",
+        "Mientras"
+       ]
+      ],
+      "pie": null,
+      "col": 2,
+      "tag": "EJEMPLO"
+     },
+     "audio": 14.135,
+     "ini": 1153.726,
+     "dur": 14.855
+    },
+    {
+     "id": "c11_08",
+     "clave": null,
+     "texto": "En Procura, Oficina técnica hace cuatro requerimientos de proyecto, cada uno por el total: el concreto y el acero para los dados, mil doscientos kilos de perfiles, la pintura gris, y treinta y ocho metros cuadrados de paneles. Cada uno con la fecha en que debe estar en obra o en taller.",
+     "lamina": {
+      "tipo": "tabla",
+      "titulo": "Etapa 3 · Procura: sus requerimientos de proyecto",
+      "cab": [
+       "Material",
+       "Cantidad",
+       "Para cuándo"
+      ],
+      "filas": [
+       [
+        "Concreto y acero para dados",
+        "6 dados",
+        "22.02",
+        "concreto"
+       ],
+       [
+        "Perfiles metálicos",
+        "1 200 kg",
+        "26.02",
+        "perfiles"
+       ],
+       [
+        "Pintura epóxica gris",
+        "6 galones",
+        "05.03",
+        "pintura"
+       ],
+       [
+        "Paneles y cobertura",
+        "38 m²",
+        "08.03",
+        "paneles"
+       ]
+      ],
+      "pie": [
+       "Entran al formato 5, con los de todos",
+       "Cada uno con la fecha"
+      ],
+      "tag": "EJEMPLO"
+     },
+     "audio": 16.033,
+     "ini": 1168.581,
+     "dur": 16.753
+    },
+    {
+     "id": "c11_09",
+     "clave": null,
+     "texto": "Etapa cuatro. El taller civil habilita el acero, vacía los seis dados, los cura y, cuando alcanzan su resistencia, recién los envía a obra. El taller mecánico corta los perfiles, y arma y suelda mil doscientos kilos de estructura. Calidad revisa la soldadura, se pinta, y queda lista para el camión baranda.",
+     "lamina": {
+      "tipo": "dos",
+      "titulo": "Etapa 4 · Lo que se fabrica para la caseta",
+      "cols": [
+       [
+        "Taller civil",
+        "caja",
+        [
+         [
+          "Habilitar acero y encofrado",
+          "habilita el acero"
+         ],
+         [
+          "Vaciar 6 dados de concreto",
+          "vacía"
+         ],
+         [
+          "Curar y esperar resistencia",
+          "los cura"
+         ],
+         [
+          "Trasladar a obra",
+          "recién los envía"
+         ]
+        ]
+       ],
+       [
+        "Taller mecánico",
+        "taller",
+        [
+         [
+          "Cortar y habilitar perfiles",
+          "corta"
+         ],
+         [
+          "Armar y soldar 1 200 kg",
+          "suelda"
+         ],
+         [
+          "Revisar soldadura",
+          "Calidad revisa"
+         ],
+         [
+          "Pintar 45 m² y trasladar",
+          "se pinta"
+         ]
+        ]
+       ]
+      ],
+      "tag": "EJEMPLO"
+     },
+     "audio": 18.316,
+     "ini": 1185.334,
+     "dur": 19.036
+    },
+    {
+     "id": "c11_10",
+     "clave": 4,
+     "texto": "Antes de ejecutar, la caseta entra al máster como el servicio once, un bloque más debajo de los otros diez. Así sus seis semanas se ven junto con las de todos los demás.",
+     "lamina": null,
+     "audio": 9.456,
+     "ini": 1204.37,
+     "dur": 10.176
+    },
+    {
+     "id": "c11_11",
+     "clave": null,
+     "texto": "Etapa cinco. Se inicia la ejecución con la programación semanal de la caseta. Según esa programación, Supervisión operativa pide días antes su personal y sus materiales: las estacas y la cal para el replanteo. Almacén los alista. Planeamiento y Supervisión coordinan el traslado. Todo llega a obra antes de empezar la tarea.",
+     "lamina": {
+      "tipo": "pasos",
+      "titulo": "Etapa 5 · Arranca la ejecución de la caseta",
+      "items": [
+       [
+        "planner",
+        "Programación semanal",
+        "6 tareas",
+        "programación semanal"
+       ],
+       [
+        "super",
+        "Supervisión operativa pide",
+        "personal, estacas y cal",
+        "pide"
+       ],
+       [
+        "almacen",
+        "Almacén alista",
+        "el pedido",
+        "Almacén"
+       ],
+       [
+        "equipos",
+        "Traslado coordinado",
+        "Planeamiento y Supervisión",
+        "coordinan"
+       ],
+       [
+        "obra",
+        "Todo en obra",
+        "se empieza a tiempo",
+        "Todo llega"
+       ]
+      ],
+      "pie": null,
+      "tag": "EJEMPLO"
+     },
+     "audio": 20.267,
+     "ini": 1214.546,
+     "dur": 20.987
+    },
+    {
+     "id": "c11_12",
+     "clave": null,
+     "texto": "Las áreas transversales acompañan. SSOMA da la charla y revisa los permisos. Equipos programa la retroexcavadora y el camión baranda. Calidad programa sus controles: el concreto el trece de marzo y la soldadura el veinte. Administración verifica que los pases sigan activos y gestiona el traslado del personal a mina. Y Oficina técnica hace seguimiento a los planos hasta que el cliente los apruebe.",
+     "lamina": {
+      "tipo": "fichas",
+      "titulo": "Etapa 5 · Las áreas transversales en la caseta",
+      "area": "super",
+      "items": [
+       [
+        "soma",
+        "SSOMA",
+        "charla, permisos y capacitación",
+        "SSOMA"
+       ],
+       [
+        "equipos",
+        "Equipos",
+        "retroexcavadora y camión baranda",
+        "Equipos"
+       ],
+       [
+        "calidad",
+        "Calidad",
+        "concreto 13.03 · soldadura 20.03",
+        "Calidad"
+       ],
+       [
+        "admin",
+        "Administración",
+        "pases activos y traslado a mina",
+        "Administración"
+       ],
+       [
+        "oficina",
+        "Oficina técnica",
+        "planos hasta su aprobación",
+        "Oficina técnica"
+       ]
+      ],
+      "pie": null,
+      "col": 2,
+      "tag": "EJEMPLO"
+     },
+     "audio": 24.603,
+     "ini": 1235.533,
+     "dur": 25.323
+    },
+    {
+     "id": "c11_13",
+     "clave": null,
+     "texto": "Etapa seis. Cada día, Supervisión operativa llena el RDT y lo envía. Planeamiento inserta esos metrados en el cronograma de la caseta. De seis tareas se cumplen cinco: el PETS, los pases, el trazo, y lo previsto en la compra de los perfiles y de los paneles. Los planos avanzan, pero no terminan.",
+     "lamina": {
+      "tipo": "tabla",
+      "titulo": "Etapa 6 · Seguimiento: la primera semana",
+      "cab": [
+       "Tarea",
+       "Área",
+       "Resultado"
+      ],
+      "filas": [
+       [
+        "PETS de excavación y montaje",
+        "Supervisión operativa",
+        "Cumplida",
+        "el PETS"
+       ],
+       [
+        "Pases e inducción",
+        "Administración",
+        "Cumplida",
+        "los pases"
+       ],
+       [
+        "Trazo y replanteo",
+        "Oficina técnica",
+        "Cumplida",
+        "el trazo"
+       ],
+       [
+        "Compra de perfiles",
+        "Procura",
+        "Cumplida",
+        "los perfiles"
+       ],
+       [
+        "Compra de paneles",
+        "Procura",
+        "Cumplida",
+        "los paneles"
+       ],
+       [
+        "Planos para aprobación",
+        "Oficina técnica",
+        "No terminó",
+        "Los planos"
+       ]
+      ],
+      "pie": null,
+      "tag": "EJEMPLO"
+     },
+     "audio": 18.096,
+     "ini": 1260.856,
+     "dur": 18.816
+    },
+    {
+     "id": "c11_14",
+     "clave": null,
+     "texto": "¿Por qué los planos no terminan? Porque falta personal: el cadista está en otro servicio. Planeamiento lo registra como restricción. La resuelve Oficina técnica, y la fecha es el diecisiete de febrero. Con un cadista de apoyo, los planos se terminan y la restricción se levanta.",
+     "lamina": {
+      "tipo": "pasos",
+      "titulo": "Etapa 6 · Una restricción en la caseta",
+      "items": [
+       [
+        "plano",
+        "Qué no avanza",
+        "los planos de la caseta",
+        "no terminan"
+       ],
+       [
+        "personal",
+        "Causa",
+        "falta un cadista",
+        "falta personal"
+       ],
+       [
+        "oficina",
+        "Responsable",
+        "Oficina técnica",
+        "Oficina técnica"
+       ],
+       [
+        "planner",
+        "Fecha",
+        "17 de febrero",
+        "diecisiete"
+       ],
+       [
+        "check",
+        "Se levanta",
+        "entra un cadista de apoyo",
+        "Con un cadista"
+       ]
+      ],
+      "pie": null,
+      "tag": "EJEMPLO"
+     },
+     "audio": 15.947,
+     "ini": 1279.672,
+     "dur": 16.667
+    },
+    {
+     "id": "c11_15",
+     "clave": null,
+     "texto": "Durante esa semana, Planeamiento y Supervisión operativa coordinan el traslado de los materiales, revisan los metrados del RDT, ven la restricción de los planos y arman la semana dos, con los planos primero. Además, Planeamiento actualiza el status de fabricaciones y el de procura.",
+     "lamina": {
+      "tipo": "coord",
+      "titulo": "Etapa 6 · Lo que se coordina para la caseta",
+      "izq": "planner",
+      "der": "super",
+      "items": [
+       [
+        "equipos",
+        "Traslado de estacas y cal",
+        "el traslado"
+       ],
+       [
+        "gerencia",
+        "Metrados del RDT",
+        "los metrados"
+       ],
+       [
+        "alerta",
+        "Restricción de los planos",
+        "la restricción"
+       ],
+       [
+        "planner",
+        "Programación de la semana 2",
+        "la semana dos"
+       ]
+      ],
+      "pie": null,
+      "tag": "EJEMPLO"
+     },
+     "audio": 16.422,
+     "ini": 1296.339,
+     "dur": 17.142
+    },
+    {
+     "id": "c11_16",
+     "clave": null,
+     "texto": "Etapa siete. La meta era tres por ciento y se llegó a tres punto cinco. Se cumplieron cinco de seis tareas. Los planos pasan a la semana dos. Se actualiza el máster, con los once servicios. ¿La caseta necesita un plan de recuperación? Todavía no, porque está sobre la meta. Solo se le hace seguimiento, y Jefatura queda informada.",
+     "lamina": {
+      "tipo": "fichas",
+      "titulo": "Etapa 7 · Cierre de semana de la caseta",
+      "area": "planner",
+      "items": [
+       [
+        "gerencia",
+        "Meta 3.0 % · Real 3.5 %",
+        "avance de la semana",
+        "tres por ciento"
+       ],
+       [
+        "check",
+        "PPC 83 %",
+        "5 de 6 tareas",
+        "cinco de seis"
+       ],
+       [
+        "x",
+        "Planos a la semana 2",
+        "causa: falta de cadista",
+        "Los planos pasan"
+       ],
+       [
+        "excel",
+        "Máster actualizado",
+        "servicio 11, con los demás",
+        "el máster"
+       ],
+       [
+        "alerta",
+        "¿Plan de recuperación?",
+        "todavía no: está sobre la meta",
+        "plan de recuperación"
+       ],
+       [
+        "jefatura",
+        "Jefatura de proyectos",
+        "queda informada",
+        "Jefatura"
+       ]
+      ],
+      "pie": null,
+      "col": 2,
+      "tag": "EJEMPLO"
+     },
+     "audio": 19.21,
+     "ini": 1313.481,
+     "dur": 19.93
+    },
+    {
+     "id": "c11_17",
+     "clave": 5,
+     "texto": "Etapa ocho. La caseta ya sale en el dashboard. Y en el reporte semanal a gerencia, junto a los otros diez: al día, con una tarea no cumplida, su causa y el área que debe resolverla. Planeamiento envía ese reporte a gerencia por correo, y queda guardado en la base de datos. Y el lunes, el ciclo empieza otra vez. Así entra cualquier servicio nuevo. Gracias.",
+     "lamina": null,
+     "audio": 20.882,
+     "ini": 1333.411,
+     "dur": 21.602
+    }
+   ],
+   "ini": 1058.096,
+   "fin": 1355.493
+  }
+ ],
+ "total": 1355.493
+};
+const PILOTO = {"nuevo": {"rq": 4, "ctrl": 4, "semana": "01.03", "choque": [1, 2, 3, 4, 7, 8, 10], "serv": [["Cobertizo de taller de neumáticos", 4, 5, 83, "Al día", "al día", 1], ["Losa de patio de maniobras", 10, 10, 83, "Al día", "al día", 0], ["Cerco de estación de bombeo", 29, 15, 50, "Atrasado", "documentos SSOMA", -14], ["Pasarela de faja transportadora", 45, 25, 50, "Atrasado", "planos", -20], ["Poza con geomembrana", 56, 35, 50, "Atrasado", "materiales", -21], ["Alumbrado de vía de servicio", 50, 50, 83, "Al día", "al día", 0], ["Ampliación de comedor", 83, 60, 38, "Atrasado", "pases a mina", -23], ["Muro de contención", 75, 70, 57, "En riesgo", "equipos", -5], ["Canaletas y alcantarillas", 87, 80, 50, "En riesgo", "retrabajos", -7], ["Pintado de tanques de agua", 92, 92, 83, "Al día", "al día", 0], ["Caseta de control", 0, 0, 0, "Al día"]], "cuenta": [5, 2, 4], "meta": "3.0", "real": "3.5", "ppc": "5 de 6 tareas"}, "hist": [["07.12", 83], ["14.12", 83], ["21.12", 88], ["28.12", 86], ["04.01", 80], ["11.01", 71], ["18.01", 63], ["25.01", 65], ["01.02", 68], ["08.02", 61]], "cal": {"total": 34, "lib": 8, "por": 2, "sv": [["Cobertizo de taller de neumáticos", true, 4], ["Losa de patio de maniobras", true, 4], ["Cerco de estación de bombeo", false, 0], ["Pasarela de faja transportadora", true, 4], ["Poza con geomembrana", true, 4], ["Alumbrado de vía de servicio", false, 0], ["Ampliación de comedor", true, 5], ["Muro de contención", true, 5], ["Canaletas y alcantarillas", true, 4], ["Pintado de tanques de agua", true, 4]], "ej": [["Resistencia del concreto en losa", "Conforme"], ["Certificados de estructura y paneles", "Conforme"], ["Verticalidad y torque de estructura", "En curso"], ["Pruebas eléctricas", "En curso"], ["Pruebas de agua y desagüe", "En curso"]]}, "serv": [["Cobertizo de taller de neumáticos", 4, 5, 83, "Al día", "al día", 1], ["Losa de patio de maniobras", 10, 10, 83, "Al día", "al día", 0], ["Cerco de estación de bombeo", 29, 15, 50, "Atrasado", "documentos SSOMA", -14], ["Pasarela de faja transportadora", 45, 25, 50, "Atrasado", "planos", -20], ["Poza con geomembrana", 56, 35, 50, "Atrasado", "materiales", -21], ["Alumbrado de vía de servicio", 50, 50, 83, "Al día", "al día", 0], ["Ampliación de comedor", 83, 60, 38, "Atrasado", "pases a mina", -23], ["Muro de contención", 75, 70, 57, "En riesgo", "equipos", -5], ["Canaletas y alcantarillas", 87, 80, 50, "En riesgo", "retrabajos", -7], ["Pintado de tanques de agua", 92, 92, 83, "Al día", "al día", 0]], "causas": [["Planos / cliente", 22], ["Acceso a mina", 21], ["Otras", 19], ["Material", 16], ["Restricción abierta", 12]], "venc": [["SSOMA", 2], ["Oficina técnica", 2], ["Procura", 1], ["Administración", 1], ["Equipos", 1], ["Supervisión operativa", 1]], "rq": 22, "curva": {"base": [1.093, 4.323, 9.549, 16.543, 25.0, 34.549, 44.774, 55.226, 65.451, 75.0, 83.457, 90.451, 95.677, 98.907, 100.0, 100.0], "real": [1.093, 4.323, 8.182, 12.696, 17.278, 21.498, 25.0]}, "choque": [1, 3, 4, 7, 8], "semana": "15.02"};
+'use strict';
+/* Flujo de planeamiento 2027. Todo se dibuja en función de t: render(t) es determinista. */
+const C = {bg:'#0B1320',card:'#121E31',line:'#23344F',fg:'#EAF1FB',mut:'#8FA3BF',cy:'#35D0E0',am:'#F2A65A',ok:'#4ADE80',bad:'#F87171',deep:'#060B14'};
+const SANS = '"Sora","Segoe UI",sans-serif', MONO = '"JetBrains Mono",Consolas,monospace';
+const W = 1920, H = 1080, CAPS = DATA.caps, TOTAL = DATA.total;
+const cv = document.getElementById('cv'), g = cv.getContext('2d');
+const clamp = (x,a=0,b=1) => Math.max(a, Math.min(b, x));
+const ease = x => { x = clamp(x); return x*x*(3-2*x); };
+const lerp = (a,b,p) => a + (b-a)*p;
+let t = 0, CH = 0, hits = [], cam = {x:960,y:540,z:1};
+
+/* ---------- tiempo relativo a una escena: capítulo c (1..10), escena i (1..n) ---------- */
+const CLAVE = CAPS.map(c=>Object.fromEntries(c.escenas.filter(e=>e.clave).map(e=>[e.clave,e])));
+const sc = (c,i) => CLAVE[c-1][i];
+// en la primera escena de cada capítulo el dibujo empieza durante el vuelo de cámara, antes que la voz
+const vis = (c,i) => sc(c,i)===CAPS[c-1].escenas[0] ? CAPS[c-1].ini + 0.3 : sc(c,i).ini;
+const R = (c,i,delay=0,d=0.7) => ease((t - vis(c,i) - delay) / d);           // 0..1
+const U = (c,i) => clamp((t - sc(c,i).ini) / sc(c,i).dur);                    // avance de la escena
+const F = (c,i,frac,d=0.7) => R(c,i, sc(c,i).ini - vis(c,i) + sc(c,i).audio*frac, d);   // entra en una fracción de la frase
+const active = (c,i) => t >= sc(c,i).ini && t < sc(c,i).ini + sc(c,i).dur;
+
+/* ---------- primitivas ---------- */
+function rr(x,y,w,h,r=16){ g.beginPath(); g.roundRect(x,y,w,h,r); }
+function box(x,y,w,h,o={}){
+  rr(x,y,w,h,o.r ?? 16); g.fillStyle = o.fill ?? C.card; g.fill();
+  if (o.stroke !== null){ g.strokeStyle = o.stroke ?? C.line; g.lineWidth = o.lw ?? 2; g.stroke(); }
+}
+function txt(s,x,y,o={}){
+  g.font = `${o.weight ?? 600} ${o.size ?? 30}px ${o.mono ? MONO : SANS}`;
+  g.fillStyle = o.color ?? C.fg; g.textAlign = o.align ?? 'left'; g.textBaseline = o.base ?? 'middle';
+  if (o.fit){ let n = o.size ?? 30; while (g.measureText(s).width > o.fit && n > 12){ n--; g.font = `${o.weight ?? 600} ${n}px ${o.mono?MONO:SANS}`; } }
+  g.fillText(s,x,y);
+}
+function wrap(s,maxw,size,weight=600){
+  g.font = `${weight} ${size}px ${SANS}`; const out=[]; let l='';
+  for (const p of s.split(' ')){ const q = l ? l+' '+p : p; if (g.measureText(q).width > maxw && l){ out.push(l); l=p; } else l=q; }
+  if (l) out.push(l); return out;
+}
+function para(s,x,y,maxw,o={}){ const sz=o.size??28, lh=o.lh??sz*1.3; wrap(s,maxw,sz,o.weight??600).forEach((l,i)=>txt(l,x,y+i*lh,o)); }
+function alpha(a, fn){ if (a <= 0.001) return; g.save(); g.globalAlpha *= a; fn(); g.restore(); }
+function pop(a, x, y, fn){ if (a <= 0.001) return; g.save(); g.globalAlpha *= a; g.translate(x,y); const k = 0.85+0.15*ease(a); g.scale(k,k); g.translate(-x,-y); fn(); g.restore(); }
+function seg(x1,y1,x2,y2,color=C.line,lw=3){ g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.strokeStyle=color; g.lineWidth=lw; g.stroke(); }
+/* línea de flujo con guiones que avanzan; p = cuánto se ha trazado */
+function flow(pts,p=1,color=C.line,lw=4,anim=true){
+  if (p<=0) return;
+  g.save(); g.strokeStyle=color; g.lineWidth=lw; g.setLineDash([14,12]); g.lineDashOffset = anim ? -t*34 : 0; g.lineCap='round';
+  g.beginPath(); g.moveTo(...pts[0]);
+  const L = lens(pts); let rest = L.tot*p;
+  for (let i=1;i<pts.length && rest>0;i++){ const k = clamp(rest/L.l[i-1]); g.lineTo(lerp(pts[i-1][0],pts[i][0],k), lerp(pts[i-1][1],pts[i][1],k)); rest -= L.l[i-1]; }
+  g.stroke(); g.restore();
+}
+function lens(pts){ const l=[]; let tot=0; for (let i=1;i<pts.length;i++){ const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); l.push(d); tot+=d; } return {l,tot}; }
+function along(pts,p){ const L=lens(pts); let rest=L.tot*clamp(p); for (let i=1;i<pts.length;i++){ if (rest<=L.l[i-1]){ const k=rest/(L.l[i-1]||1); return [lerp(pts[i-1][0],pts[i][0],k), lerp(pts[i-1][1],pts[i][1],k)]; } rest-=L.l[i-1]; } return pts[pts.length-1]; }
+
+/* ---------- iconos (caja de 100x100 centrada en 0,0) ---------- */
+function icon(name,x,y,s=60,color=C.cy){
+  g.save(); g.translate(x,y); g.scale(s/100,s/100);
+  g.strokeStyle=color; g.fillStyle=color; g.lineWidth=7; g.lineJoin='round'; g.lineCap='round';
+  const P=(a,close)=>{ g.beginPath(); g.moveTo(a[0],a[1]); for(let i=2;i<a.length;i+=2) g.lineTo(a[i],a[i+1]); if(close) g.closePath(); g.stroke(); };
+  const O=(cx,cy,r,fill)=>{ g.beginPath(); g.arc(cx,cy,r,0,7); fill?g.fill():g.stroke(); };
+  const Re=(a,b,w,h,r=4)=>{ g.beginPath(); g.roundRect(a,b,w,h,r); g.stroke(); };
+  switch(name){
+    case 'cliente': Re(-30,-40,60,80); for(const yy of [-24,-4,16]){ P([-14,yy,-8,yy]); P([8,yy,14,yy]); } P([-44,40,44,40]); break;
+    case 'costos': Re(-38,-40,76,80); P([-20,-20,20,-20]); P([-20,2,-8,2]); P([8,2,20,2]); P([-20,22,-8,22]); P([8,22,20,22]); break;
+    case 'jefatura': O(0,-20,18); g.beginPath(); g.arc(0,42,34,Math.PI,0); g.stroke(); P([0,10,-7,24,0,40,7,24],true); break;
+    case 'oficina': P([-40,34,-40,-34,30,34],true); P([-22,16,-22,2,-8,16],true); P([20,-40,38,-22,4,12,-14,18,-8,0],true); break;
+    case 'planner': Re(-38,-30,76,68); P([-38,-10,38,-10]); P([-20,-42,-20,-22]); P([20,-42,20,-22]); P([-18,14,-6,24,18,4]); break;
+    case 'obra': case 'super': g.beginPath(); g.arc(0,12,34,Math.PI,0); g.stroke(); P([-44,14,44,14]); P([-12,-18,-12,-32,12,-32,12,-18]); P([-26,28,0,42,26,28]); break;
+    case 'soma': P([0,-42,36,-28,32,12,0,42,-32,12,-36,-28],true); P([0,-18,0,16]); P([-17,-1,17,-1]); break;
+    case 'logistica': P([-44,-32,-28,-32,-14,16,30,16,42,-18,-23,-18]); O(-8,34,7); O(26,34,7); break;
+    case 'almacen': Re(-42,2,38,36); Re(4,2,38,36); Re(-19,-38,38,36); P([-23,2,-23,14]); P([23,2,23,14]); P([0,-38,0,-26]); break;
+    case 'admin': Re(-42,-28,84,58,8); O(-18,-4,9); P([-30,18,-18,10,-6,18]); P([6,-6,28,-6]); P([6,10,28,10]); break;
+    case 'equipos': Re(-46,-22,56,40); P([10,-10,30,-10,44,4,44,18,10,18],false); O(-28,26,9); O(24,26,9); break;
+    case 'taller': O(0,0,16); for(let i=0;i<8;i++){ const a=i*Math.PI/4; P([Math.cos(a)*26,Math.sin(a)*26,Math.cos(a)*40,Math.sin(a)*40]); } O(0,0,28); break;
+    case 'calidad': O(0,-8,30); P([-14,-8,-3,3,16,-18]); P([-18,18,-24,42,0,32,24,42,18,18]); break;
+    case 'gerencia': P([-40,38,40,38]); Re(-32,6,14,32); Re(-7,-14,14,52); Re(18,-36,14,74); break;
+    case 'personal': O(-16,-16,13); O(20,-12,11); g.beginPath(); g.arc(-16,32,24,Math.PI,0); g.stroke(); g.beginPath(); g.arc(22,32,19,Math.PI*1.25,0); g.stroke(); break;
+    case 'doc': P([-28,-40,12,-40,28,-24,28,40,-28,40],true); P([-14,-10,14,-10]); P([-14,6,14,6]); P([-14,22,6,22]); break;
+    case 'plano': Re(-42,-30,84,60); P([-42,6,0,6,0,-30]); P([14,-12,28,-12,28,16,14,16],true); break;
+    case 'caja': P([-34,-20,0,-38,34,-20,34,22,0,40,-34,22],true); P([-34,-20,0,-2,34,-20]); P([0,-2,0,40]); break;
+    case 'excel': Re(-38,-38,76,76); P([-38,-12,38,-12]); P([-38,13,38,13]); P([-8,-38,-8,38]); break;
+    case 'correo': Re(-42,-28,84,56); P([-42,-28,0,8,42,-28]); break;
+    case 'chat': P([-40,-32,40,-32,40,18,-8,18,-28,38,-24,18,-40,18],true); P([-20,-7,-18,-7]); P([0,-7,2,-7]); P([20,-7,22,-7]); break;
+    case 'check': P([-30,2,-8,24,32,-20]); break;
+    case 'x': P([-24,-24,24,24]); P([24,-24,-24,24]); break;
+    case 'lock': Re(-30,-6,60,44,8); g.beginPath(); g.arc(0,-8,20,Math.PI,0); g.stroke(); P([0,10,0,22]); break;
+    case 'alerta': P([0,-38,42,34,-42,34],true); P([0,-10,0,10]); P([0,22,0,23]); break;
+  }
+  g.restore();
+}
+
+/* ---------- estaciones ---------- */
+const AREAS = {
+  cliente:['Cliente','Adjudica el servicio, define ubicaciones, pide cambios y aprueba planos y documentos.'],
+  jefatura:['Jefatura de proyectos','Crea el grupo de WhatsApp con los involucrados y hace seguimiento a los servicios.'],
+  costos:['Costos o Administración','Recibe la adjudicación y sube el presupuesto, el alcance y la orden de servicio o de compra.'],
+  oficina:['Oficina técnica','Indica cuál es el cronograma y define la ingeniería que se necesita; elabora el PETS o lo delega, hace los planos y el requerimiento de proyecto, y gestiona el VAPE, y lleva los adicionales y la gestión del cambio.'],
+  planner:['Planeamiento','Con lo que definen Oficina técnica y SSOMA, arma el cronograma de avance y la semana. Coordina con Supervisión operativa traslados, metrados y restricciones, cierra la semana y realiza la reportabilidad a gerencia.'],
+  super:['Supervisión operativa','Ejecuta en campo, actualiza los metrados reales en el cronograma y pide días antes los materiales y herramientas de la semana. Elabora el PETS cuando Oficina técnica se lo delega.'],
+  soma:['SSOMA','Define qué documentos y permisos se necesitan. Lleva FOCAM, IPERC, planes y PETS. En la ejecución: charlas, capacitaciones, permisos, inspecciones y exposición del personal.'],
+  logistica:['Procura','Cotiza y compra lo que se pidió.'],
+  almacen:['Almacén','Recibe, guarda y alista los materiales para el traslado.'],
+  admin:['Administración','Verifica que los pases del personal y de las movilidades sigan activos y gestiona el traslado del personal a mina.'],
+  equipos:['Equipos','Programa camión baranda, volquete y retroexcavadora.'],
+  taller:['Talleres','El mecánico y el civil fabrican las piezas y actualizan el status de fabricaciones.'],
+  calidad:['Calidad','Define y aplica los controles de calidad en los servicios que los llevan.'],
+  gerencia:['Gerencia','Recibe cada fin de semana el resumen de todos los servicios y decide.'],
+  personal:['Personal','Recibe la difusión del PETS antes de iniciar la tarea.'],
+  obra:['Obra','Campo recibe el material, instala y reporta el avance.'],
+};
+function station(x,y,key,o={}){
+  const hot = o.hot ?? 0, r = o.r ?? 62, a = o.a ?? 1;
+  alpha(a, ()=>{
+    if (hot > 0.01){ const pulse = (t*0.9)%1;
+      g.beginPath(); g.arc(x,y,r+8+pulse*24,0,7); g.strokeStyle=C.cy; g.lineWidth=3; alpha(hot*(1-pulse),()=>g.stroke()); }
+    g.beginPath(); g.arc(x,y,r,0,7); g.fillStyle=C.card; g.fill();
+    g.strokeStyle = hot>0.5 ? C.cy : C.line; g.lineWidth=4; g.stroke();
+    icon(o.icon ?? (key==='obra'?'super':key), x,y, r*1.15, hot>0.5?C.cy:C.fg);
+    const name = o.label ?? AREAS[key][0];
+    txt(name, x, y+r+28, {size:o.size??28, align:'center', color: hot>0.5?C.fg:C.mut});
+  });
+  if (a > 0.5) hits.push({key, x, y, r:r+20, m:g.getTransform()});
+}
+/* ficha que viaja: icono, nombre y estado */
+function ficha(x,y,ic,name,state,color,a=1,w=290){
+  alpha(a, ()=>{
+    g.save(); g.shadowColor='#000a'; g.shadowBlur=24; g.shadowOffsetY=8;
+    box(x-w/2,y-42,w,84,{fill:'#1A2A45',stroke:color,lw:3,r:14}); g.restore();
+    icon(ic,x-w/2+38,y,46,color);
+    txt(name,x-w/2+74,y-16,{size:26,fit:w-86});
+    txt(state,x-w/2+74,y+18,{size:22,color,fit:w-86,weight:700});
+  });
+}
+function chip(x,y,s,color,a=1,size=26,fill){
+  alpha(a,()=>{ g.font=`700 ${size}px ${SANS}`; const w=g.measureText(s).width+36;
+    box(x-w/2,y-size*.95,w,size*1.9,{r:size,fill:fill??'#0E192B',stroke:color}); txt(s,x,y+1,{size,color,align:'center',weight:700}); });
+}
+function title(s,x=960,y=175,a=1,size=46){ alpha(a,()=>txt(s,x,y,{size,weight:800,align:'center'})); }
+
+/* =================== 1. Cómo trabajamos hoy =================== */
+function cap1(){
+  const c=1;
+  const items=[['chat','«¿Ya llegó el material?»',330,300],['correo','Plano observado',1500,270],['excel','avance_v3_final.xlsx',760,235],['chat','«Falta el PETS»',1640,540],
+               ['doc','Requerimiento en foto',300,610],['excel','Copia de cronograma',1230,640],['correo','Reprogramación',640,720],['chat','«Mañana sin equipo»',1060,330],['doc','Cuaderno de campo',1560,745]];
+  const tidy = R(c,4,0.2,1.6);
+  items.forEach((it,i)=>{
+    const a = R(c,1, i*0.55, 0.6) * (1 - tidy);
+    const dx = Math.sin(t*0.7+i*1.9)*22, dy = Math.cos(t*0.55+i*2.3)*16;
+    const x = lerp(it[2]+dx, 960, tidy), y = lerp(it[3]+dy, 500, tidy);
+    if (i<8) alpha(R(c,2,0.3+i*0.2)*(1-tidy)*0.55, ()=>flow([[x,y],[items[(i*4+3)%9][2],items[(i*4+3)%9][3]]],1,C.line,3));
+    ficha(x,y,it[0],it[1], it[0]==='chat'?'en un chat':it[0]==='correo'?'en un correo':it[0]==='excel'?'en un solo equipo':'suelto', i%3===0?C.am:C.mut, a, 370);
+  });
+  // pregunta sin respuesta
+  const q = R(c,3,0.2) * (1 - R(c,4,0,0.6));
+  pop(q,960,500,()=>{ box(610,420,700,160,{stroke:C.am,lw:4,fill:'#0E192B'}); txt('¿Cómo va el servicio?',960,475,{size:52,weight:800,align:'center'});
+    txt('nos enteramos cuando ya frenó el trabajo',960,540,{size:30,color:C.am,align:'center'}); });
+  // 2026 -> 2027
+  alpha(tidy, ()=>{
+    chip(960,215,'Lo que se hizo en 2026',C.am,1,34);
+    box(260,300,610,300,{stroke:C.am});
+    icon('excel',350,400,100,C.am); txt('Control de 6 semanas',440,372,{size:38,weight:800,fit:400}); txt('implementado a fin de año',440,424,{size:30,color:C.mut});
+    chip(565,530,'Solo en el PS-108',C.am,1,34);
+  });
+  const n = F(c,4,0.55);
+  alpha(n,()=>{ flow([[890,450],[1030,450]],n,C.cy,6); box(1050,300,610,300,{stroke:C.cy});
+    icon('planner',1140,400,100,C.cy); txt('Propuesta 2027',1230,372,{size:38,weight:800}); txt('un mismo flujo',1230,424,{size:30,color:C.mut});
+    chip(1355,530,'En todos los servicios',C.cy,1,34); });
+  alpha(tidy,()=>{ const pts=[[250,760],[1671,760]]; flow(pts,R(c,4,1.5,3),C.cy,5);
+    ['Adjudicación','Cronograma','3 frentes','Talleres','Ejecución','Seguimiento','Cierre','Correo'].forEach((s,i)=>chip(250+i*203,760,s,C.cy,R(c,4,1.5+i*0.45),24,C.bg)); });
+}
+
+/* ---------- piezas comunes ---------- */
+const SERV=PILOTO.serv;
+const semaf=s=>s[4]==='Al día'?C.ok:s[4]==='En riesgo'?C.am:C.bad;
+const CUENTA=['Al día','En riesgo','Atrasado'].map(e=>SERV.filter(s=>s[4]===e).length);
+const VENC=PILOTO.venc.reduce((a,d)=>a+d[1],0);
+/* tabla con filas que aparecen: cols=[titulo,x,ancho], filas=[[celdas],color de la última] */
+function tabla(x,y,w,tit,ic,cols,filas,k,o={}){
+  const fh=o.fh??58; alpha(k(0),()=>{ box(x,y,w,110+filas.length*fh+20,{stroke:o.stroke??C.cy}); icon(ic,x+45,y+42,46,C.cy); txt(tit,x+85,y+42,{size:o.ts??32,weight:800,fit:w-110});
+    cols.forEach(([s,dx])=>txt(s,x+dx,y+92,{size:22,color:C.mut,mono:true})); });
+  filas.forEach((f,i)=>{ const yy=y+110+fh/2+i*fh; alpha(k(i+1),()=>{ box(x+16,yy-fh/2+4,w-32,fh-8,{r:8,fill:i%2?'#0E192B':'#111D31',stroke:null});
+    f[0].forEach((s,j)=>txt(s,x+cols[j][1],yy,{size:o.fs??27,fit:cols[j][2],color:j===f[0].length-1?f[1]:C.fg,weight:j===f[0].length-1?800:600})); }); });
+}
+function camion(x,y,carga,tipo='baranda'){
+  g.save(); g.translate(x,y); g.fillStyle='#24406A'; g.strokeStyle=C.cy; g.lineWidth=4;
+  if (tipo==='volquete'){ g.beginPath(); g.moveTo(-130,-80); g.lineTo(40,-80); g.lineTo(25,0); g.lineTo(-115,0); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle=C.am; g.beginPath(); g.moveTo(-120,-80); g.quadraticCurveTo(-45,-135,30,-80); g.fill(); }
+  else { g.fillRect(-140,-14,180,16); g.strokeRect(-140,-14,180,16);
+    for(let i=0;i<=4;i++) seg(-140+i*45,-14,-140+i*45,-62,C.cy,5); seg(-140,-62,40,-62,C.cy,5);
+    for(let i=0;i<carga;i++){ g.beginPath(); g.arc(-112+i*42,-36,19,0,7); g.fillStyle=C.am; g.fill(); } }
+  g.fillStyle='#24406A'; g.beginPath(); g.roundRect(50,-85,85,87,[10,30,6,6]); g.fill(); g.strokeStyle=C.cy; g.lineWidth=4; g.stroke();
+  g.fillStyle=C.deep; g.fillRect(85,-72,35,30); g.fillStyle='#24406A'; g.fillRect(-140,2,275,16);
+  for(const wx of [-95,-45,95]){ g.beginPath(); g.arc(wx,28,26,0,7); g.fillStyle=C.deep; g.fill(); g.strokeStyle=C.fg; g.lineWidth=6; g.stroke();
+    const a=x/26; seg(wx,28,wx+Math.cos(a)*16,28+Math.sin(a)*16,C.mut,4); }
+  g.restore();
+}
+function grua(x,y){ g.fillStyle='#24406A'; g.fillRect(x-110,y-20,200,34); for(const w of [-80,-30,50]){ g.beginPath(); g.arc(x+w,y+30,24,0,7); g.fillStyle=C.deep; g.fill(); g.strokeStyle=C.fg; g.lineWidth=5; g.stroke(); }
+  const sw=Math.sin(t*1.2)*14; seg(x-40,y-20,x+90,y-150,C.am,14); seg(x+90,y-150,x+90+sw,y-85,C.fg,3); box(x+60+sw,y-85,60,30,{fill:C.am,stroke:null,r:4}); }
+
+/* =================== Etapa 1. Adjudicación =================== */
+function cap2(){
+  const c=2, y=280, X=[260,720,1180], pts=X.map(x=>[x,y]);
+  flow(pts,R(c,1,0.3,3),C.cy);
+  station(X[0],y,'cliente',{hot:active(c,1)&&U(c,1)<0.35?1:0});
+  station(X[1],y,'costos',{hot:(active(c,1)&&U(c,1)>=0.35&&U(c,1)<0.6)||active(c,2)?1:0,size:26});
+  station(X[2],y,'jefatura',{hot:active(c,1)&&U(c,1)>=0.6?1:0,size:26});
+  // grupo de WhatsApp
+  alpha(F(c,1,0.68),()=>{ flow([[X[2]+75,y],[1420,y]],1,C.ok,5); box(1420,160,430,300,{stroke:C.ok}); icon('chat',1475,215,56,C.ok); txt('Grupo del servicio',1515,215,{size:32,weight:800,fit:320});
+    ['costos','oficina','planner','super','soma','logistica','calidad','equipos'].forEach((k,i)=>{ const xx=1475+(i%4)*105, yy=300+((i/4)|0)*95; g.beginPath(); g.arc(xx,yy,36,0,7); g.fillStyle='#0E192B'; g.fill(); g.strokeStyle=C.line; g.lineWidth=3; g.stroke(); icon(k,xx,yy,40,C.fg); }); });
+  // tres documentos que viajan de Costos al grupo
+  alpha(R(c,2),()=>{ box(90,500,720,370,{}); txt('3 documentos por defecto',450,550,{size:34,weight:800,align:'center'}); });
+  [['Presupuesto',0.3],['Alcance',0.5],['Orden de servicio o de compra',0.68]].forEach(([s,f],i)=>{ const k=F(c,2,f,0.6); alpha(k,()=>ficha(450,630+i*92,'doc',s,'en el grupo',C.ok,1,620)); });
+  // status de servicios
+  tabla(860,500,990,'Formato 1 · Status de servicios','excel',[['Servicio',30,440],['Etapa',500,200],['Avance',740,100],['Estado',850,130]],
+    [[['Cobertizo de taller','3 frentes','5 %','Al día'],C.ok],[['Pasarela de faja','Ejecución','25 %','Atrasado'],C.bad],[['Muro de contención','Ejecución','70 %','En riesgo'],C.am],[['Servicio nuevo','Adjudicación','0 %','Nuevo'],C.cy]],
+    i=>i<4?R(c,3,0.2+i*0.25):F(c,3,0.35,0.8),{fs:27,fh:56});
+  chip(1690,542,'se actualiza solo',C.ok,F(c,3,0.8),26);
+}
+
+/* =================== Etapa 2. Cronograma =================== */
+const META=[3,9,18,30,44,59,74,87,95,100];   // línea base en décimos del plazo
+function chartS(x,y,w,h,o){
+  const n=10, sx=i=>x+w*(i+0.5)/n, sy=v=>y+h-h*v/100;
+  [0,25,50,75,100].forEach(v=>{ seg(x,sy(v),x+w,sy(v),'#1B2B47',2); txt(v+' %',x-14,sy(v),{size:o.fs??22,color:C.mut,align:'right',mono:true}); });
+  for(let i=0;i<n;i++) txt((i+1)*10+' %',sx(i),y+h+30,{size:o.fs??22,color:C.mut,align:'center',mono:true});
+  if(o.bars>0) META.forEach((v,i)=>{ const inc=v-(META[i-1]||0), k=clamp(o.bars*(n+2)-i); if(inc>0) box(sx(i)-30,sy(inc*2.2*k),60,h*inc*2.2/100*k,{r:6,fill:'#24507A',stroke:null}); });
+  if(o.curve>0){ g.save(); g.beginPath(); g.rect(x,y-20,w*o.curve,h+40); g.clip();
+    g.beginPath(); g.moveTo(x,sy(0)); META.forEach((v,i)=>g.lineTo(sx(i),sy(v))); g.strokeStyle=C.cy; g.lineWidth=6; g.lineJoin='round'; g.stroke();
+    META.forEach((v,i)=>{ g.beginPath(); g.arc(sx(i),sy(v),7,0,7); g.fillStyle=C.cy; g.fill(); }); g.restore(); }
+  return {sx,sy};
+}
+function cap3(){
+  const c=3, o4=R(c,4,0,0.8), o5=R(c,5,0,0.8), o6=R(c,6,0,0.8);
+  alpha(1-o4,()=>{
+    station(290,460,'oficina',{hot:1,r:112,size:32});
+    [['Crear el cronograma base','cuando el servicio no tiene uno',0.45],['Usar el ya presentado','el que fue con la propuesta',0.68]].forEach(([s,d,f],i)=>{ const k=F(c,1,f), y=250+i*250;
+      flow([[410,460],[560,460],[560,y+85],[690,y+85]],k,C.cy,6);
+      alpha(k,()=>{ box(710,y,1080,170,{stroke:C.cy,lw:4}); icon('planner',800,y+85,84,C.cy); txt(s,880,y+66,{size:42,weight:800,fit:880}); txt(d,880,y+116,{size:29,color:C.mut}); }); });
+    alpha(F(c,1,0.86),()=>chip(1250,790,'Es el punto de partida para todas las áreas',C.am,1,34));
+  });
+  alpha(o4*(1-o5),()=>{
+    box(90,140,1240,740,{stroke:C.cy}); icon('excel',145,195,58,C.cy); txt('Formato 2 · Cronograma de avance',195,195,{size:36,weight:800}); txt('por entregables',1290,195,{size:28,color:C.cy,align:'right',weight:700});
+    for(let i=0;i<6;i++) txt('S'+(i+1),835+i*78,255,{size:24,mono:true,color:C.mut,align:'center'});
+    const F_=[['E1 · PRELIMINARES',1],['Documentos y planos',0,0,2],['E2 · CIMENTACIÓN',1],['Excavación',0,1,3],['Concreto en zapatas',0,2,4],['E3 · ESTRUCTURA METÁLICA',1],['Fabricación en taller',0,1,4],['Montaje en obra',0,3,6],['E4 · ENTREGA AL CLIENTE',1]];
+    F_.forEach((f,i)=>{ const y=300+i*63, k=R(c,4,0.4+i*0.28,0.5); alpha(k,()=>{
+      if(f[1]){ box(110,y-27,1200,54,{r:8,fill:'#1C4568',stroke:null}); txt(f[0],135,y,{size:29,weight:800}); }
+      else { txt(f[0],165,y,{size:28}); box(797+f[2]*78,y-17,(f[3]-f[2])*78-6,34,{r:7,fill:'#1E5C6B',stroke:C.cy}); } }); });
+    ['Línea base','6 semanas','Programación semanal','Restricciones','PPC','Curva S'].forEach((s,i)=>{ const k=F(c,4,0.52+i*0.08,0.4); alpha(k,()=>{ box(1380,150+i*122,460,100,{stroke:C.cy}); icon('check',1430,200+i*122,46,C.ok); txt(s,1475,201+i*122,{size:32,weight:700,fit:350}); }); });
+  });
+  // el control de calidad se define por servicio
+  alpha(o5*(1-o6),()=>{ tabla(90,150,880,'¿Requiere control de calidad?','calidad',[['Servicio',30,560],['Lleva',660,180]],PILOTO.cal.sv.map(s=>[[s[0],s[1]?'Sí':'No'],s[1]?C.ok:C.mut]),i=>R(c,5,0.2+i*0.18),{fh:58,fs:29,ts:36});
+    const k=F(c,5,0.62); flow([[985,500],[1075,500]],k,C.cy,6); alpha(k,()=>{ box(1090,150,740,700,{stroke:C.cy}); txt('Los controles los define Calidad',1130,205,{size:36,weight:800,fit:680}); txt('Ampliación de comedor',1130,255,{size:28,color:C.mut});
+      PILOTO.cal.ej.forEach((e,i)=>alpha(F(c,5,0.68+i*0.05,0.4),()=>{ const y=340+i*98; box(1120,y-38,680,76,{r:10,fill:'#0E192B'}); icon('check',1165,y,42,C.cy); txt(e[0],1205,y,{size:30,fit:570}); })); }); });
+  alpha(o6,()=>{ box(150,135,1620,745,{}); txt('Línea base y meta de cada semana',200,185,{size:36,weight:800});
+    const {sx,sy}=chartS(290,250,1410,520,{bars:clamp(F(c,6,0.12,4.5)),curve:F(c,6,0.5,3),fs:24}); txt('% del plazo del contrato',995,846,{size:24,color:C.mut,align:'center'});
+    alpha(F(c,6,0.05),()=>{ icon('lock',1290,185,46,C.am); txt('Congelada: no se mueve',1325,185,{size:30,color:C.am,weight:800}); }); });
+}
+
+/* =================== Etapa 3. Los tres frentes =================== */
+const LY=[290,530,770];
+function cap4(){
+  const c=4, lane=active(c,2)?0:active(c,3)?1:active(c,4)?2:-1;
+  const ej=F(c,4,0.55,0.7)*(1-R(c,7,0,0.6)), dim=i=>lane===-1||lane===i?1:0.3;
+  const L=[['SSOMA','Formato 3 · Documentos',[['oficina','Of. técnica o Supervisión'],['soma','SSOMA valida y sube'],['cliente','Cliente aprueba'],['personal','Difusión']],'doc','PETS'],
+           ['INGENIERÍA','Formato 4 · Ingeniería',[['oficina','Of. técnica define'],['plano','Of. técnica elabora'],['cliente','Cliente revisa'],['check','Aprobado']],'plano','Plano'],
+           ['PROCURA','Formato 5 · Requeri-mientos'.replace('-',''),[['oficina','Of. técnica pide'],['logistica','Procura compra'],['almacen','Almacén recibe'],['obra','Llega a obra']],'caja','RQ de proyecto']];
+  const ST=[['por elaborar','validado y subido','aprobado','difundido'],['definido','en elaboración','en revisión','aprobado'],['pedido','comprado','en almacén','en obra']];
+  alpha(1-ej,()=>{
+    L.forEach((l,i)=>alpha(dim(i)*R(c,1,0.3+i*0.6),()=>{ const y=LY[i];
+      box(40,y-115,1840,222,{fill:'#0E192B',stroke:lane===i?C.cy:C.line}); txt(l[0],72,y-50,{size:32,color:C.cy,weight:800}); icon('excel',95,y+22,42,C.am); para(l[1],128,y+8,180,{size:25,color:C.am,lh:30});
+      const X=[430,770,1110,1450], pr=F(c,i+2,0.18,Math.max(3,sc(c,i+2).audio*0.62)), j=Math.min(3,Math.floor(pr*3.999));
+      flow([[X[0],y+12],[X[3],y+12]],R(c,1,1,2),C.line);
+      l[2].forEach(([k,n],q)=>station(X[q],y+12,AREAS[k]?k:'oficina',{icon:k==='obra'?undefined:k,label:n,r:44,size:24,hot:lane===i&&j===q?1:0}));
+      const fin=j===3; ficha(lerp(X[0],X[3],pr),y-75,l[3],l[4],ST[i][j],fin?C.ok:C.am,R(c,1,1.6),280);
+      const ok=R(c,7,0.3+i*0.5); alpha(1-ok,()=>{ txt(lane===i?'actualizando':'en curso',1730,y,{size:26,color:C.mut,align:'center'}); });
+      pop(ok,1730,y,()=>{ icon('check',1730,y-20,70,C.ok); txt('al día',1730,y+40,{size:28,color:C.ok,align:'center',weight:800}); });
+    }));
+  });
+  // los dos requerimientos, uno al lado del otro
+  alpha(ej,()=>{ const s5=R(c,5), s6=R(c,6);
+    [['RQ DE PROYECTO',C.cy,60],['RQ DE CAMPO',C.am,980]].forEach(([s,col,x],i)=>{ const on=i?active(c,6):active(c,5); box(x,140,880,750,{stroke:col,lw:on?6:2,fill:'#0E192B'}); txt(s,x+440,200,{size:48,weight:800,align:'center',color:col}); alpha(1-(i?s6:s5),()=>txt(i?'lo que se usa en la semana':'el total del servicio',x+440,500,{size:42,align:'center',color:C.mut})); });
+    alpha(s5,()=>{ station(190,320,'oficina',{r:58,hot:active(c,5)?1:0,size:25}); txt('Una sola vez',320,290,{size:38,weight:800}); txt('por el total del material principal',320,340,{size:28,color:C.mut});
+      const n=Math.round(50*F(c,5,0.42,1.6)); for(let i=0;i<n;i++){ box(110+(i%10)*80,460+((i/10)|0)*42,68,30,{r:15,fill:'#1E6B78',stroke:C.cy}); }
+      alpha(F(c,5,0.5),()=>txt('50 rollos de geomembrana',500,705,{size:36,weight:800,align:'center',color:C.cy}));
+      ['Se pide','Se compra','Almacén','Obra'].forEach((s,i)=>chip(185+i*210,800,s,C.ok,F(c,5,0.76+i*0.05,0.4),28)); });
+    alpha(s6,()=>{ station(1110,320,'super',{r:58,hot:active(c,6)?1:0,size:25}); txt('Cada semana, en la ejecución',1250,290,{size:36,weight:800,fit:580}); txt('solo lo que va a usar',1250,340,{size:28,color:C.mut});
+      [['Retira una parte de ese total','caja',0.42],['O pide consumibles y herramientas','taller',0.58]].forEach(([s,ic,f],i)=>alpha(F(c,6,f),()=>{ box(1030,460+i*120,780,100,{stroke:C.am}); icon(ic,1090,510+i*120,56,C.am); txt(s,1140,511+i*120,{size:32,weight:700,fit:640}); }));
+      chip(1420,790,'No es otra compra',C.am,F(c,6,0.8),38); }); });
+}
+
+/* =================== Etapa 4. Los dos talleres =================== */
+function cap5(){
+  const c=5, a4=R(c,4,0,0.7);
+  alpha((1-a4),()=>tabla(130,160,1660,'Formato 6 · Status de fabricaciones','excel',[['Pieza',30,500],['Servicio',560,330],['Taller',910,170],['Plano',1100,210],['Llega a obra',1340,230]],
+    [[['Columnas y tijerales','Cobertizo','Mecánico','Por aprobar','10.04'],C.fg],[['Postes y portón','Cerco de bombeo','Mecánico','En parte','13.03'],C.am],[['Plataforma y pasarela','Pasarela de faja','Mecánico','En parte','13.03'],C.am],[['Bases para postes','Alumbrado de vía','Civil','Aprobado','en obra'],C.ok],[['Soporte adicional','Muro de contención','Mecánico','Por dibujar','nuevo'],C.cy]],
+    i=>i<5?R(c,3,0.2+i*0.5):F(c,3,0.78),{fh:104,fs:32,ts:40}));
+  alpha(a4,()=>{ const X=[330,960,1590], y=480; flow([[X[0],y],[X[2],y]],R(c,4,0.4,3),C.cy,6);
+    [['Plano aprobado','plano',0.12],['Material en taller','caja',0.28]].forEach(([s,ic,f],i)=>{ const k=F(c,4,f); alpha(k,()=>{ box(130,300+i*200,400,150,{stroke:C.ok}); icon(ic,195,375+i*200,70,C.ok); txt(s,245,375+i*200,{size:30,weight:800,fit:270}); }); });
+    station(X[1]-60,y,'taller',{r:85,hot:F(c,4,0.4)>0.5&&U(c,4)<0.65?1:0,label:'Taller fabrica',size:32}); station(X[1]+330,y,'calidad',{r:85,hot:U(c,4)>=0.65?1:0,label:'Control, si lo lleva',size:32});
+    pop(F(c,4,0.8),X[2]+60,y,()=>{ camion(X[2]+60,y+20,4); chip(X[2]+60,y-130,'LISTO',C.ok,1,34); }); txt('a obra',X[2]+60,y+115,{size:32,align:'center',color:C.mut}); });
+}
+
+/* =================== Etapa 5. Ejecución =================== */
+const REGLA=['Documento','Plano','Material','Personal','Equipo'];
+function cap6(){
+  const c=6, on=(i,j=i)=>R(c,i,0,0.7)*(j<7?1-R(c,j===2?6:j+1,0,0.5):1);
+  // el ciclo semanal
+  alpha(on(1),()=>{ const cx=960, cy=500, r=265; g.save(); g.beginPath(); g.arc(cx,cy,r,0,7); g.strokeStyle=C.cy; g.lineWidth=7; g.setLineDash([22,16]); g.lineDashOffset=-t*50; g.stroke(); g.restore();
+    txt('CADA',cx,cy-28,{size:46,weight:800,align:'center'}); txt('SEMANA',cx,cy+28,{size:46,weight:800,align:'center',color:C.cy});
+    [['5','Ejecución',0,-1],['6','Seguimiento',1,0],['7','Cierre de semana',0,1],['8','Reportabilidad',-1,0]].forEach(([n,s,dx,dy],i)=>{ const x=cx+dx*(r+(dx?150:0)), y=cy+dy*r; pop(R(c,1,0.4+i*0.5),x,y,()=>{ box(x-190,y-58,380,116,{stroke:i===0?C.am:C.cy,fill:'#0E192B',lw:4}); txt(n,x-150,y,{size:56,weight:800,color:i===0?C.am:C.cy,align:'center'}); txt(s,x-110,y,{size:32,weight:700,fit:285}); }); }); });
+  // regla de paso
+  alpha(on(2),()=>{ box(90,190,560,640,{stroke:C.am}); txt('Regla de paso',370,245,{size:42,weight:800,align:'center',color:C.am});
+    REGLA.forEach((s,i)=>{ const k=F(c,2,0.32+i*0.05,0.4), y=335+i*95, mal=i===2; box(150,y-30,60,60,{r:12,stroke:k>0.5?(mal?C.bad:C.ok):C.line,fill:'#0E192B'}); alpha(k,()=>icon(mal?'x':'check',180,y,52,mal?C.bad:C.ok)); txt(s,245,y,{size:38}); alpha(k,()=>txt(mal?'falta':'listo',600,y,{size:32,align:'right',color:mal?C.bad:C.ok,weight:800})); });
+    alpha(R(c,2,0.4),()=>{ box(720,190,1110,300,{}); txt('Programación de la semana',760,240,{size:36,weight:800}); ['Lun','Mar','Mié','Jue','Vie','Sáb'].forEach((d,i)=>txt(d,1255+i*98,300,{size:26,mono:true,color:C.mut,align:'center'}));
+      [['Izaje de columnas',0,2],['Montaje de vigas',1,4]].forEach((k,i)=>{ txt(k[0],760,360+i*70,{size:32}); box(1210+k[1]*98,335+i*70,(k[2]-k[1])*98-8,50,{r:8,fill:'#1E5C6B',stroke:C.cy}); }); });
+    alpha(F(c,2,0.68),()=>{ flow([[650,525],[690,525],[690,680],[720,680]],1,C.bad,5); box(720,530,1110,300,{stroke:C.bad}); icon('alerta',785,590,60,C.bad); txt('Pasa a restricciones',835,590,{size:36,weight:800,color:C.bad});
+      [['Qué falta','Plancha de cobertura'],['Área','Procura'],['Para cuándo','viernes']].forEach(([a,b],i)=>alpha(F(c,2,0.72+i*0.08,0.4),()=>{ txt(a,770,662+i*56,{size:30,color:C.mut}); txt(b,1050,662+i*56,{size:34,weight:700}); })); }); });
+  // Calidad: por servicio, con sus controles
+  alpha(on(6),()=>{ const col={'Conforme':C.ok,'Observado':C.bad,'Por revisar':C.am,'En curso':C.cy,'Programado':C.mut};
+    station(190,330,'calidad',{hot:1,r:76}); txt('transversal',190,470,{size:28,color:C.mut,align:'center'});
+    tabla(370,140,700,'Formato 8 · Servicios con control','excel',[['Servicio',25,430],['Controles',500,160]],PILOTO.cal.sv.filter(s=>s[1]).map(s=>[[s[0],String(s[2])],C.cy]),i=>F(c,6,0.1+i*0.025,0.4),{fh:72,fs:28,ts:32});
+    tabla(1110,140,740,'Controles · Ampliación de comedor','calidad',[['Control',25,450],['Estado',500,215]],PILOTO.cal.ej.map(e=>[[e[0],e[1]],col[e[1]]]),i=>F(c,6,0.4+i*0.06,0.5),{fh:104,fs:28,ts:32});
+    alpha(F(c,6,0.82),()=>chip(1480,850,'Cada control, cuando su tarea llega a ese punto',C.am,1,27)); });
+  // control de cambios
+  alpha(on(7),()=>{ title('Gestión del cambio · Oficina técnica · Formato 9',960,190,1,42); const P=[['Cliente pide','cliente'],['Se registra','doc'],['Se evalúa','oficina'],['Se aprueba','check'],['Se ejecuta','obra']];
+    flow([[230,480],[1690,480]],F(c,7,0.2,5),C.cy,6);
+    P.forEach(([s,ic],i)=>{ const k=F(c,7,0.12+i*0.17,0.5), x=230+i*365; station(x,480,AREAS[ic]?ic:'oficina',{icon:ic==='obra'?undefined:ic,label:s,r:78,size:32,a:0.25+0.75*k,hot:k>0.5&&i===Math.min(4,Math.floor((U(c,7)-0.1)*6))?1:0}); });
+    alpha(F(c,7,0.75),()=>chip(960,740,'Sin aprobación no se ejecuta',C.am,1,40)); });
+}
+function grua0(x,y){ // retroexcavadora
+  g.fillStyle='#24406A'; g.beginPath(); g.roundRect(x-80,y-50,130,60,10); g.fill(); g.strokeStyle=C.cy; g.lineWidth=4; g.stroke(); g.beginPath(); g.roundRect(x-50,y-100,70,52,8); g.fill(); g.stroke();
+  const s=Math.sin(t*1.1)*12; seg(x+50,y-40,x+110,y-110+s,C.am,13); seg(x+110,y-110+s,x+150,y-35+s,C.am,11); g.beginPath(); g.arc(x+142,y-22+s,20,0,Math.PI); g.fillStyle=C.am; g.fill();
+  for(const w of [-50,25]){ g.beginPath(); g.arc(x+w,y+28,28,0,7); g.fillStyle=C.deep; g.fill(); g.strokeStyle=C.fg; g.lineWidth=6; g.stroke(); } }
+
+/* =================== Etapa 6. Seguimiento =================== */
+const WEEK=[['Izaje de columnas',[1,1,0,0,0,0],100],['Nivelación de anclajes',[1,1,1,0,0,0],100],['Montaje de vigas',[0,1,1,1,0,0],100],['Montaje de correas',[0,0,0,1,1,1],30],['Pintura de retoque',[0,0,0,0,1,1],90]];
+function semana(day,stuck,a){
+  box(60,150,1200,620,{}); txt('Avance diario de campo',100,200,{size:38,weight:800});
+  ['Lun','Mar','Mié','Jue','Vie','Sáb'].forEach((d,i)=>txt(d,555+i*92,270,{size:28,color:C.mut,align:'center',mono:true})); txt('Avance',1180,270,{size:28,color:C.mut,align:'center',mono:true});
+  WEEK.forEach((k,i)=>{ const y=340+i*88; alpha(a(i),()=>{ txt(k[0],95,y,{size:30,color:(i===3&&stuck>0.5)?C.bad:C.fg,fit:400});
+    k[1].forEach((v,d)=>{ const x=513+d*92; box(x,y-30,84,60,{r:8,fill:'#0E192B',stroke:v?C.cy:C.line}); if(v&&day>d+0.2){ const b=i===3&&d>=3; box(x+4,y-26,76,52,{r:6,fill:b?'#4A1D24':'#14513A',stroke:null}); icon(b?'x':'check',x+42,y,38,b?C.bad:C.ok); } });
+    const done=k[1].reduce((s,v,d)=>s+(v&&day>d+0.2?1:0),0), tot=k[1].reduce((p,q)=>p+q,0); txt(Math.round(k[2]*done/tot)+' %',1180,y,{size:32,align:'center',mono:true,weight:700}); }); });
+}
+function cap7(){
+  const c=7; semana(2.6*R(c,1,sc(c,1).audio*0.4,3)+3*F(c,3,0.25,2),F(c,3,0.35,0.5),i=>R(c,1,0.3+i*0.3));
+  station(180,835,'planner',{r:44,label:'',hot:active(c,1)?1:0}); txt('Supervisión reporta en el RDT; Planeamiento inserta los metrados',262,835,{size:32,color:C.mut});
+  const s3=R(c,3,0,0.6);
+  alpha((1-s3)*R(c,1,1.2),()=>{ box(1300,150,560,620,{}); txt('Status que se revisan',1580,200,{size:34,weight:800,align:'center'});
+    [['Documentos','doc'],['Planos','plano'],['Requerimientos','caja'],['Fabricaciones','taller'],['Calidad','calidad'],['Cambios','cliente']].forEach(([s,ic],i)=>{ const y=275+i*84, k=F(c,2,0.12+i*0.055,0.4), at=i===2; icon(ic,1355,y,46,C.cy); txt(s,1405,y,{size:32}); alpha(k,()=>{ const m=at&&F(c,2,0.6)>0.5; txt(m?'atrasado':'al día',1825,y,{size:28,align:'right',weight:800,color:m?C.bad:C.ok}); }); });
+    alpha(F(c,2,0.68),()=>chip(1580,825,'Lo atrasado pasa a restricción',C.bad,1,30)); });
+  alpha(s3,()=>{ station(1580,235,'cliente',{r:56,label:'Pide mover la ubicación'}); flow([[1580,340],[1580,400]],F(c,3,0.25),C.am,5); ficha(1580,455,'plano','Plano','vuelve a revisión',C.am,F(c,3,0.3),400);
+    flow([[1580,500],[1580,604],[1262,604]],F(c,3,0.38),C.bad,5); alpha(F(c,3,0.62),()=>{ box(1310,640,540,235,{stroke:C.cy}); txt('Restricción abierta',1580,685,{size:34,weight:800,align:'center'}); txt('Resuelve',1345,750,{size:28,color:C.mut}); txt('Oficina técnica',1520,750,{size:32,weight:700,color:C.cy}); txt('Para',1345,815,{size:28,color:C.mut}); txt('jueves',1520,815,{size:32,weight:700,color:C.am}); }); });
+}
+
+/* =================== Etapa 7. Cierre de semana =================== */
+function bars(x,y,w,data,color,k){ const mx=Math.max(...data.map(d=>d[1]));
+  data.forEach((d,i)=>{ const yy=y+i*44; txt(d[0],x,yy,{size:24}); box(x+216,yy-13,(w-276)*d[1]/mx*k+2,26,{r:6,fill:color,stroke:null}); txt(String(d[1]),x+w,yy,{size:26,align:'right',mono:true}); }); }
+function cap8(){
+  const c=8, a2=R(c,2,0,0.6), a3=R(c,3,0,0.6), a5=R(c,5,0,0.7);
+  alpha(1-a2,()=>{ semana(6,1,()=>1); box(1300,150,560,620,{stroke:C.cy}); txt('Cierre de la semana',1580,200,{size:36,weight:800,align:'center'});
+    alpha(F(c,1,0.18),()=>{ txt('Meta',1350,285,{size:32,color:C.mut}); txt('43 %',1810,285,{size:58,weight:800,align:'right'}); }); alpha(F(c,1,0.38),()=>{ txt('Real',1350,370,{size:32,color:C.mut}); txt('39 %',1810,370,{size:58,weight:800,align:'right',color:C.am}); });
+    const p=F(c,1,0.6,0.9); alpha(p,()=>{ g.beginPath(); g.arc(1580,570,125,0,7); g.strokeStyle=C.line; g.lineWidth=26; g.stroke(); g.beginPath(); g.arc(1580,570,125,-Math.PI/2,-Math.PI/2+Math.PI*1.2*p); g.strokeStyle=C.am; g.stroke(); txt('60 %',1580,558,{size:58,weight:800,align:'center'}); txt('PPC · 3 de 5',1580,616,{size:28,color:C.mut,align:'center'}); }); });
+  alpha(a2*(1-a3),()=>{ box(120,150,1680,190,{stroke:C.bad}); [['Montaje de correas','Plano','Oficina técnica'],['Pintura de retoque','Pintura','Procura']].forEach((r,i)=>{ const y=205+i*80, k=F(c,2,0.05+i*0.14); alpha(k,()=>{ icon('x',175,y,40,C.bad); txt(r[0],215,y,{size:34,weight:700}); txt('causa: '+r[1],760,y,{size:32,color:C.am}); txt('área: '+r[2],1240,y,{size:32,color:C.cy}); }); });
+    ['Semana cerrada','Semana siguiente'].forEach((s,i)=>{ box(120+i*860,390,820,380,{fill:'#0E192B',stroke:i?C.cy:C.line}); txt(s,530+i*860,440,{size:36,weight:800,align:'center',color:i?C.cy:C.mut}); });
+    const mv=F(c,2,0.5,1.4); ['Montaje de correas','Pintura de retoque'].forEach((s,i)=>{ const x=lerp(530,1390,mv), y=530+i*120; box(x-280,y-42,560,84,{fill:'#3A1D24',stroke:C.bad}); txt(s,x,y,{size:34,align:'center'}); });
+    alpha(F(c,2,0.8),()=>{ icon('lock',680,830,48,C.am); txt('La línea base no cambia',720,832,{size:36,color:C.am,weight:800}); }); });
+  // máster
+  alpha(a3*(1-a5),()=>{ box(80,135,1760,750,{}); icon('excel',135,185,58,C.cy); txt('Formato 10 · Máster · 10 servicios',185,185,{size:36,weight:800});
+    [['Servicio',190],['Línea base',625],['Real',790],['Avance',910],['PPC',1420],['Situación',1530]].forEach(([s,x])=>txt(s,x,245,{size:24,color:C.mut,mono:true}));
+    SERV.forEach((s,i)=>{ const k=R(c,3,0.3+i*0.42,0.55), y=295+i*58, yy=lerp(y-60,y,k), col=semaf(s); alpha(k,()=>{ box(110,yy-26,1700,52,{r:8,fill:i%2?'#0E192B':'#111D31',stroke:null}); g.beginPath(); g.arc(148,yy,12,0,7); g.fillStyle=col; g.fill();
+      txt(s[0],190,yy,{size:29,fit:430}); txt(s[1]+' %',660,yy,{size:27,mono:true,color:C.mut}); txt(s[2]+' %',790,yy,{size:27,mono:true,weight:700}); box(910,yy-11,470,22,{r:11,fill:C.line,stroke:null}); box(910,yy-11,470*s[2]/100*k,22,{r:11,fill:col,stroke:null}); seg(910+470*s[1]/100,yy-18,910+470*s[1]/100,yy+18,C.fg,4);
+      txt(s[3]+' %',1420,yy,{size:27,mono:true}); txt(s[5],1530,yy,{size:27,color:col===C.ok?C.mut:col,fit:265,weight:700}); }); }); });
+  alpha(a5,()=>dash(c,5));
+}
+function dash(c,e){
+  box(80,130,1800,755,{}); txt('Formato 11 · Dashboard semanal · 10 servicios',120,178,{size:36,weight:800});
+  box(110,215,830,650,{fill:'#0E192B'}); [['Servicio',160,'left'],['Meta',560,'right'],['Real',650,'right'],['Desv.',750,'right'],['PPC',860,'right']].forEach(([s,x,al])=>txt(s,x,245,{size:22,color:C.mut,mono:true,align:al}));
+  SERV.forEach((s,i)=>{ const y=292+i*57, col=semaf(s), d=s[6]; alpha(R(c,e,0.2+i*0.15,0.4),()=>{ g.beginPath(); g.arc(136,y,11,0,7); g.fillStyle=col; g.fill(); txt(s[0],160,y,{size:25,fit:340}); txt(String(s[1]),560,y,{size:25,mono:true,align:'right',color:C.mut}); txt(String(s[2]),650,y,{size:25,mono:true,align:'right'}); txt((d>0?'+':'')+d,750,y,{size:25,mono:true,align:'right',color:col}); txt(s[3]+' %',860,y,{size:25,mono:true,align:'right'}); }); });
+  box(965,215,460,330,{fill:'#0E192B'}); txt('Curva S · Pasarela de faja',990,248,{size:26}); const cv2=PILOTO.curva, cx=1035, cy=290, cw=370, chh=210, sx=i=>cx+cw*i/(cv2.base.length-1), sy=v=>cy+chh-chh*v/100;
+  [0,50,100].forEach(v=>{ seg(cx,sy(v),cx+cw,sy(v),'#1B2B47',2); txt(v+'%',cx-10,sy(v),{size:18,color:C.mut,align:'right',mono:true}); });
+  const line=(arr,col,lw)=>{ g.beginPath(); arr.forEach((v,i)=>i?g.lineTo(sx(i),sy(v)):g.moveTo(sx(i),sy(v))); g.strokeStyle=col; g.lineWidth=lw; g.stroke(); };
+  alpha(F(c,e,0.35),()=>{ line(cv2.base,C.cy,4); line(cv2.real,C.am,6); txt('línea base',1270,330,{size:22,color:C.cy,align:'right'}); txt('real',sx(cv2.real.length-1)+14,sy(cv2.real[cv2.real.length-1])+14,{size:22,color:C.am}); });
+  box(1450,215,400,330,{fill:'#0E192B'}); txt('Servicios',1650,248,{size:26,align:'center'}); [[C.ok,CUENTA[0],'al día'],[C.am,CUENTA[1],'en riesgo'],[C.bad,CUENTA[2],'atrasados']].forEach(([col,n,s],i)=>{ const y=310+i*82; g.beginPath(); g.arc(1525,y,30,0,7); g.fillStyle=col; g.fill(); txt(String(n),1525,y+1,{size:32,color:C.deep,align:'center',weight:800}); txt(s,1580,y,{size:30}); });
+  box(965,565,460,300,{fill:'#0E192B'}); txt('Causas de no cumplidas',990,600,{size:26}); bars(990,650,410,PILOTO.causas,C.am,F(c,e,0.55,1));
+  box(1450,565,400,140,{fill:'#0E192B',stroke:F(c,e,0.7)>0.5?C.bad:C.line}); txt('Restricciones',1475,615,{size:27}); txt('vencidas',1475,652,{size:27}); alpha(F(c,e,0.7),()=>txt(String(VENC),1820,635,{size:66,align:'right',color:C.bad,weight:800}));
+  box(1450,725,400,140,{fill:'#0E192B',stroke:F(c,e,0.84)>0.5?C.ok:C.line}); txt('Controles',1475,775,{size:27}); txt('conformes',1475,812,{size:27}); alpha(F(c,e,0.84),()=>txt(PILOTO.cal.lib+' de '+PILOTO.cal.total,1820,795,{size:50,align:'right',color:C.ok,weight:800}));
+}
+
+/* =================== Etapa 8. Histórico y correo =================== */
+function cap9(){
+  const c=9, his=R(c,1,0,0.8), mail=R(c,2,0,0.8)*(1-his), vu=R(c,4,0,0.7);
+  alpha(his*(1-vu),()=>{ box(130,150,1660,730,{}); icon('gerencia',190,210,60,C.cy); txt('Base de datos · tareas cumplidas en cada cierre (PPC)',240,210,{size:36,weight:800});
+    const Hh=PILOTO.hist, y0=790; seg(190,y0,1730,y0,C.line,4); Hh.forEach((h,i)=>{ const k=R(c,1,0.4+i*0.35,0.6), x=262+i*152, hh=h[1]*5*k, u=i===Hh.length-1; box(x-48,y0-hh,96,hh,{r:8,fill:u?C.cy:'#2A62A8',stroke:null}); alpha(k,()=>txt(h[1]+' %',x,y0-hh-28,{size:32,weight:800,align:'center'})); txt(h[0],x,y0+36,{size:26,mono:true,color:C.mut,align:'center'}); });
+    });
+  alpha(mail*(1-vu),()=>{ const y=145; g.save(); g.shadowColor='#000c'; g.shadowBlur=50; box(210,y,1260,740,{fill:'#16243B',stroke:C.cy,lw:3}); g.restore();
+    txt('Formato 12',1430,y+38,{size:26,color:C.cy,weight:800,align:'right'}); icon('correo',275,y+55,60,C.cy); txt('Para: Gerencia',330,y+38,{size:28,color:C.mut}); txt('Asunto: Servicios, cierre de la semana',330,y+80,{size:32,weight:800}); seg(250,y+120,1430,y+120,C.line,2);
+    [['Cómo va','10 servicios: '+CUENTA[0]+' al día, '+CUENTA[1]+' en riesgo y '+CUENTA[2]+' atrasados.',0.2],['No cumplido','Montajes, geomembrana, ingreso de personal y cerco.',0.32],['Áreas que causaron el retraso','Oficina técnica, Procura, Administración y SSOMA.',0.55],['Calidad',PILOTO.cal.lib+' de '+PILOTO.cal.total+' controles conformes; '+PILOTO.cal.por+' observado'+(PILOTO.cal.por===1?'':'s')+'.',0.75],['Se decide','Firmar los planos, fijar la llegada de la geomembrana y priorizar los pases.',0.85]].forEach(([h,b,f],i)=>{ const yy=y+172+i*103, ar=i===2; alpha(F(c,2,f,0.5),()=>{ if(ar) box(232,yy-44,1216,100,{r:12,fill:'#2A1F14',stroke:C.am}); para(h,270,yy,270,{size:28,color:ar?C.am:C.cy,weight:800}); para(b,560,yy,850,{size:31}); }); });
+    alpha(R(c,3),()=>chip(480,y+700,'plantilla predeterminada',C.am,1,30)); alpha(F(c,3,0.38),()=>chip(1080,y+700,'Abrir el dashboard económico',C.cy,1,30)); alpha(F(c,3,0.76),()=>chip(840,y+790,'Planeamiento lo envía a gerencia por correo',C.ok,1,32));
+    station(1690,480,'gerencia',{r:72,hot:F(c,3,0.88)>0.5?1:0}); flow([[1475,480],[1600,480]],F(c,3,0.8),C.ok,6); });
+  alpha(vu,()=>{ const X=[300,740,1180,1620]; [['5','Ejecución'],['6','Seguimiento'],['7','Cierre'],['8','Reportabilidad']].forEach(([n,s],i)=>{ box(X[i]-180,330,360,190,{stroke:C.cy,lw:4}); txt(n,X[i],395,{size:70,weight:800,align:'center',color:C.cy}); txt(s,X[i],475,{size:36,weight:700,align:'center',fit:330}); if(i<3) flow([[X[i]+185,425],[X[i+1]-185,425]],1,C.cy,5); });
+    flow([[1620,530],[1620,670],[300,670],[300,530]],R(c,4,0.4,2.2),C.am,7); chip(960,670,'cada lunes vuelve a empezar',C.am,F(c,4,0.45),38); chip(960,800,'hasta entregar el servicio',C.ok,F(c,4,0.75),38); });
+}
+
+/* =================== Cierre =================== */
+const FMTS=[['Status de servicios','Planeamiento','En qué va cada servicio','gerencia'],['Cronograma de avance','Planeamiento','Qué se hace, quién y cuándo','planner'],['Documentación SSOMA','SSOMA','FOCAM, IPERC, planes, PETS y permisos','soma'],['Ingeniería','Oficina técnica','Planos, memorias y aprobaciones','oficina'],['Requerimientos máster','Procura','De lo que se pide a lo que llega','logistica'],['Fabricaciones','Talleres','Qué se fabrica y cuándo llega a obra','taller'],
+  ['RDT · Reporte diario','Supervisión operativa','Metrados, personal y equipos del día','super'],['Control de calidad','Calidad','Controles de cada servicio','calidad'],['Gestión del cambio','Oficina técnica','Lo nuevo, aprobado antes de ejecutar','doc'],['Máster de 6 semanas','Planeamiento','Todos los servicios juntos','excel'],['Dashboard semanal','Planeamiento','Meta, real, PPC y causas','gerencia'],['Reporte semanal a gerencia','Planeamiento','Se envía a gerencia por correo','correo']];
+function cap10(){
+  const c=10; title('Los 12 formatos del flujo',960,95,1,50); const GR=[['ANTES DE EJECUTAR',90,C.cy,0,6,170,2],['DURANTE LA EJECUCIÓN',980,C.am,6,3,170,3],['CIERRE DE SEMANA',980,C.ok,9,3,570,3]], W3=['Siete','Ocho','Nueve','Diez','Once','Y doce'], h=100, p=112;
+  GR.forEach(([s,x,col,a,n,y0,e])=>{ const kg=e===2?F(c,2,0.1,0.5):kk(sc(c,3),W3[a-6],0.5); alpha(0.25+0.75*kg,()=>{ txt(s,x+4,y0,{size:27,weight:800,color:col}); seg(x+4+(s.length*19),y0,x+850,y0,col,3); });
+    for(let j=0;j<n;j++){ const q=a+j, f=FMTS[q], k=e===2?F(c,2,0.16+j*0.135,0.5):kk(sc(c,3),W3[q-6],0.5), y=y0+34+j*p;
+      alpha(0.16+0.84*k,()=>{ box(x,y,850,h,{stroke:k>0.5?col:C.line,lw:3}); box(x,y,84,h,{fill:k>0.5?col:C.line,stroke:null,r:12}); txt(String(q+1),x+42,y+h/2+2,{size:46,weight:800,align:'center',color:C.deep}); icon(f[3],x+136,y+h/2,58,col); txt(f[0],x+190,y+34,{size:34,weight:800,fit:400}); txt(f[2],x+190,y+72,{size:26,color:C.mut,fit:640}); txt(f[1],x+828,y+34,{size:25,color:col,weight:700,align:'right'}); }); } });
+}
+/* =================== Ejemplo: un servicio nuevo =================== */
+function cap11(){
+  const c=11, N=PILOTO.nuevo, on=(i)=>R(c,i,0,0.7)*(i<5?1-R(c,i===2?4:i+1,0,0.5):1);
+  const fase=R(c,2)>0.5; chip(960,150,R(c,5)>0.5?'ETAPA 8 · REPORTABILIDAD A GERENCIA':R(c,4)>0.5?'ANTES DE EJECUTAR · MÁSTER':fase?'ETAPAS 1 Y 2':'SE ADJUDICA UN SERVICIO',R(c,5)>0.5?C.am:C.cy,R(c,1),34);
+  alpha(on(1),()=>{ SERV.forEach((s,i)=>alpha(R(c,1,0.3+i*0.12,0.4),()=>{ const x=80+(i%2)*500, y=230+((i/2)|0)*125; box(x,y,480,105,{}); g.beginPath(); g.arc(x+38,y+52,13,0,7); g.fillStyle=semaf(s); g.fill(); txt(s[0],x+68,y+52,{size:27,fit:395}); }));
+    const k=F(c,1,0.5,0.9); alpha(k,()=>{ const x=lerp(1900,1180,k); box(x,300,660,420,{stroke:C.am,lw:5,fill:'#2A1F14'}); txt('SERVICIO 11',x+330,365,{size:34,color:C.am,weight:800,align:'center'}); para('Caseta de control de acceso vehicular',x+330,450,600,{size:42,weight:800,align:'center'}); alpha(F(c,1,0.8),()=>txt('Contrato: 70 días',x+330,630,{size:44,weight:800,align:'center',color:C.cy})); }); });
+  alpha(on(2),()=>{ tabla(80,215,860,'Formato 1 · Status de servicios','excel',[['Servicio',30,470],['Etapa',520,200],['Estado',710,140]],[[['Cobertizo de taller','3 frentes','Al día'],C.ok],[['Pasarela de faja','Ejecución','Atrasado'],C.bad],[['Muro de contención','Ejecución','En riesgo'],C.am],[['Caseta de control','Adjudicación','Nuevo'],C.cy]],i=>i<4?R(c,2,0.1+i*0.12):F(c,2,0.3),{fh:110,fs:30});
+    alpha(F(c,2,0.55),()=>{ box(980,215,860,570,{stroke:C.cy}); icon('excel',1025,257,46,C.cy); txt('Formato 2 · Cronograma de avance',1065,257,{size:32,weight:800}); const w=780,x=1020;
+      txt('Contrato',x,350,{size:28,color:C.mut}); box(x,380,w,64,{r:10,fill:'#1B2B47'}); txt('70 días',x+w/2,413,{size:34,weight:800,align:'center'});
+      alpha(F(c,2,0.45),()=>{ [['oficina','Oficina técnica','ingeniería'],['soma','SSOMA','documentos y permisos']].forEach(([ic,a,b],i)=>{ box(x+i*400,475,380,110,{fill:'#0E192B'}); icon(ic,x+48+i*400,530,52,C.cy); txt(a,x+90+i*400,512,{size:28,weight:800,fit:275}); txt(b,x+90+i*400,552,{size:24,color:C.mut,fit:275}); }); });
+      const m=F(c,2,0.75,1); flow([[x+w/2,592],[x+w/2,632]],m,C.ok,5); alpha(m,()=>{ box(x,645,w,100,{stroke:C.ok,fill:'#14513A'}); txt('Planeamiento arma el cronograma',x+w/2,697,{size:34,weight:800,align:'center',fit:740}); }); }); });
+  alpha(on(4),()=>{ box(80,205,1240,690,{}); icon('excel',130,245,46,C.cy); txt('Formato 10 · Máster · 11 servicios',170,245,{size:32,weight:800});
+    N.serv.forEach((s,i)=>{ const nu=i===10, k=nu?F(c,4,0.3,0.8):1, y=303+i*53; alpha(k,()=>{ box(100,y-23+(1-k)*40,1200,46,{r:8,fill:nu?'#2A1F14':i%2?'#0E192B':'#111D31',stroke:nu?C.am:null,lw:3}); g.beginPath(); g.arc(128,y+(1-k)*40,10,0,7); g.fillStyle=semaf(s); g.fill(); txt((i+1)+' · '+s[0],155,y+(1-k)*40,{size:26,fit:560,weight:nu?800:600,color:nu?C.am:C.fg});
+      const a=nu?0:Math.floor(s[2]/18), n=nu?6:Math.max(2,6-Math.floor(s[2]/24)); for(let q=0;q<6;q++) box(760+q*88,y-13+(1-k)*40,80,26,{r:6,fill:q<n?(nu?'#6B4A22':'#1E5C6B'):'#16233A',stroke:null}); }); });
+    alpha(F(c,4,0.45),()=>{ box(1360,205,480,430,{stroke:C.cy}); txt('servicios',1600,275,{size:36,weight:800,align:'center',color:C.mut}); const z=F(c,4,0.55); txt(z>0.5?'11':'10',1600,430,{size:170,weight:800,align:'center',color:z>0.5?C.am:C.fg}); txt('en un solo Excel',1600,570,{size:34,align:'center',weight:700}); });
+    alpha(F(c,4,0.8),()=>{ box(1360,665,480,230,{stroke:C.ok}); para('Sus 6 semanas, junto con las de todos',1600,745,420,{size:36,weight:800,align:'center',color:C.ok}); }); });
+  alpha(on(5),()=>{ [['5','Ejecución'],['6','Seguimiento'],['7','Cierre'],['8','Reportabilidad']].forEach(([n,s],i)=>{ const y=225+i*145; alpha(R(c,5,0.2+i*0.25),()=>{ box(80,y,430,125,{stroke:C.am}); txt(n,140,y+66,{size:58,weight:800,color:C.am,align:'center'}); txt(s,195,y+66,{size:34,weight:700,fit:300}); }); }); chip(295,838,'cada semana',C.am,R(c,5,1.4),28);
+    alpha(F(c,5,0.15),()=>{ box(560,225,620,610,{stroke:C.cy}); txt('Formato 11 · Dashboard',870,275,{size:32,weight:800,align:'center'}); [[C.ok,N.cuenta[0],'al día'],[C.am,N.cuenta[1],'en riesgo'],[C.bad,N.cuenta[2],'atrasados']].forEach(([col,n,s],i)=>{ g.beginPath(); g.arc(680,375+i*95,38,0,7); g.fillStyle=col; g.fill(); txt(String(n),680,376+i*95,{size:40,color:C.deep,align:'center',weight:800}); txt(s,745,375+i*95,{size:34}); }); box(590,665,560,140,{fill:'#2A1F14',stroke:C.am}); txt('Caseta · semana 1',615,705,{size:28,weight:800,color:C.am}); txt('Meta '+N.meta+' %   Real '+N.real+' %   '+N.ppc,615,762,{size:27,fit:510}); });
+    alpha(F(c,5,0.32),()=>{ box(1220,225,620,300,{stroke:C.cy}); icon('correo',1290,285,60,C.cy); txt('Formato 12 · Reporte semanal',1345,285,{size:32,weight:800}); txt('10 servicios',1290,390,{size:40,color:C.mut}); flow([[1545,390],[1605,390]],1,C.cy,5); txt('11',1690,390,{size:80,weight:800,color:C.ok,align:'center'}); txt('se envía a gerencia por correo',1290,470,{size:28,color:C.mut}); });
+    alpha(F(c,5,0.65),()=>{ box(1220,555,620,280,{stroke:C.ok,fill:'#10261D'}); para('Así entra cualquier servicio nuevo',1530,655,560,{size:46,weight:800,align:'center',color:C.ok}); }); });
+}
+
+function resumen10(a){ alpha(a,()=>{ g.fillStyle='rgba(6,11,20,.72)'; g.fillRect(0,0,W,H); txt('Ocho etapas',960,190,{size:68,weight:800,align:'center'});
+  [['1 a 4 · Preparan el servicio',['Adjudicación','Cronograma por entregables','Tres frentes: SSOMA, Ingeniería y Procura','Dos talleres'],C.cy,0.15],['5 a 8 · Se repiten cada semana',['Ejecución, con sus transversales','Seguimiento','Cierre de semana','Reportabilidad a gerencia'],C.am,0.5]].forEach(([h,l,col,f],i)=>{ const x=130+i*850; alpha(F(10,1,f,0.6),()=>{ box(x,290,810,540,{stroke:col}); txt(h,x+405,355,{size:40,weight:800,align:'center',color:col,fit:760}); l.forEach((s,j)=>{ txt(String(j+1+i*4),x+70,450+j*95,{size:46,weight:800,color:col,align:'center'}); txt(s,x+120,450+j*95,{size:33,fit:660}); }); }); }); }); }
+
+/* =================== mundo y cámara =================== */
+const GW=2500, GH=1500;
+const POS=[[0,0],[1,0],[2,0],[3,0],[3,1],[2,1],[1,1],[0,1],[0,2],[1,2],[2,2]];
+const DRAW=[cap1,cap2,cap3,cap4,cap5,cap6,cap7,cap8,cap9,cap10,cap11];
+const ORG=POS.map(p=>[p[0]*GW,p[1]*GH]);
+const ALL={x:(3*GW+1920)/2, y:(2*GH+1080)/2+40, z:0.19};
+const center=i=>({x:ORG[i][0]+960,y:ORG[i][1]+540,z:1});
+function mix(a,b,p,bulge){ const k=ease(p); const z=Math.exp(lerp(Math.log(a.z),Math.log(b.z),k))*(1-bulge*Math.sin(Math.PI*k));
+  return {x:lerp(a.x,b.x,k), y:lerp(a.y,b.y,k), z}; }
+function camera(){
+  let i=chapterAt(t); const cp=CAPS[i];
+  if (i===9){
+    const s1=sc(10,1), s2=sc(10,2);
+    if (t < s2.ini) return mix(center(8), ALL, (t-cp.ini)/2.6, 0);
+    return mix(ALL, center(9), (t-s2.ini+0.2)/2.0, 0);
+  }
+  let target=center(i);
+  const drift = 1 + 0.018*clamp((t-cp.ini)/(cp.fin-cp.ini));
+  target.z=drift;
+  if (i===0){ return target; }
+  const prev=center(i-1); prev.z=1.018;
+  const p=(t-cp.ini)/1.3;
+  return p<1 ? mix(prev,target,p,0.45) : target;
+}
+function chapterAt(x){ let i=0; while(i<CAPS.length-1 && x>=CAPS[i+1].ini) i++; return i; }
+
+/* fondo con rejilla que sigue a la cámara */
+function background(){
+  const gr=g.createRadialGradient(1500,-100,50,1500,-100,1700); gr.addColorStop(0,'#16294a'); gr.addColorStop(0.65,C.bg); gr.addColorStop(1,C.deep);
+  g.fillStyle=gr; g.fillRect(0,0,W,H);
+  const step=80*(cam.z<0.5?4:1)*cam.z, ox=((960-cam.x*cam.z)%step+step)%step, oy=((540-cam.y*cam.z)%step+step)%step;
+  g.fillStyle='rgba(143,163,191,.13)';
+  for(let x=ox;x<W;x+=step) for(let y=oy;y<H;y+=step) g.fillRect(x-1.5,y-1.5,3,3);
+}
+function world(){
+  g.save(); g.translate(960,540); g.scale(cam.z,cam.z); g.translate(-cam.x,-cam.y);
+  // camino que une las etapas
+  for(let i=0;i<10;i++){ const a=[ORG[i][0]+960,ORG[i][1]+540], b=[ORG[i+1][0]+960,ORG[i+1][1]+540];
+    let pts;
+    if (a[1]===b[1]) pts = b[0]>a[0] ? [[ORG[i][0]+1975,a[1]],[ORG[i+1][0]-55,b[1]]] : [[ORG[i][0]-55,a[1]],[ORG[i+1][0]+1975,b[1]]];
+    else pts=[[a[0],ORG[i][1]+1100],[b[0],ORG[i+1][1]-40]];
+    const reached = t >= CAPS[i+1].ini - 0.1;
+    flow(pts, 1, reached?C.cy:C.line, reached?10:6);
+  }
+  const vw=W/cam.z, vh=H/cam.z, ci=chapterAt(t);
+  for(let i=0;i<11;i++){
+    const [ox,oy]=ORG[i];
+    if (ox+1920 < cam.x-vw/2 || ox > cam.x+vw/2 || oy+1080 < cam.y-vh/2 || oy > cam.y+vh/2) continue;
+    g.save(); g.translate(ox,oy);
+    const far = clamp((0.6-cam.z)/0.3);
+    if (far>0) alpha(far,()=>{ box(20,60,1880,960,{fill:'rgba(18,30,49,.75)',stroke:C.line,lw:8,r:40}); });
+    dibujar(i);
+    if (far>0) alpha(far,()=>{ rr(20,60,1880,960,40); g.fillStyle='rgba(6,11,20,.55)'; g.fill();
+      txt(!i?'Hoy':i<9?String(i):i===9?'1–11':'+1',960,400,{size:230,weight:800,align:'center',color:C.cy}); txt(CAPS[i].titulo,960,700,{size:130,weight:800,align:'center',fit:1780}); });
+    g.restore();
+  }
+  g.restore();
+}
+
+/* =================== capa de pantalla =================== */
+function hud(){
+  const i=chapterAt(t), cp=CAPS[i];
+  const gr=g.createLinearGradient(0,0,0,130); gr.addColorStop(0,'rgba(6,11,20,.9)'); gr.addColorStop(1,'rgba(6,11,20,0)'); g.fillStyle=gr; g.fillRect(0,0,W,130);
+  txt(i===0||i>=9?'FLUJO 2027':'ETAPA '+i+' DE 8',48,52,{size:26,mono:true,color:C.cy,weight:700});
+  txt(cp.titulo,48,92,{size:34,weight:800});
+  txt('Propuesta 2027 · datos ficticios'+(chapterAt(t)===0?' · voz generada por computadora':''),1872,52,{size:26,align:'right',color:C.mut});
+  // progreso
+  g.fillStyle='#17243a'; g.fillRect(0,1072,W,8);
+  const lg=g.createLinearGradient(0,0,W,0); lg.addColorStop(0,C.cy); lg.addColorStop(1,C.am); g.fillStyle=lg; g.fillRect(0,1072,W*clamp(t/TOTAL),8);
+  CAPS.forEach(c=>{ g.fillStyle=C.deep; g.fillRect(W*c.ini/TOTAL-1.5,1072,3,8); });
+}
+function render(tt){
+  t=clamp(tt,0,TOTAL-0.001); hits=[];
+  cam=camera();
+  g.setTransform(1,0,0,1,0,0); g.globalAlpha=1;
+  background(); world();
+  if (chapterAt(t)===9){ const s2=sc(10,2); resumen10(R(10,1,0.9,0.8)*(1-ease((t-s2.ini+0.2)/0.6))); }
+  hud();
+}
+window.render=render;
+window.frame=(tt,q)=>{ render(tt); return cv.toDataURL('image/jpeg',q??0.92); };
+window.TOTAL=TOTAL;
+
+/* Láminas genéricas: se dibujan con los datos de guion.py (tipo, título, fichas) y cada dato entra cuando la voz lo nombra. */
+const ICONO_AREA = {planner:'Planeamiento',excel:'Formato 2'};
+const cue=(e,w)=>{ const i=e.texto.indexOf(w); return e.ini + e.audio*Math.max(0,i)/e.texto.length - 0.1; };
+const kk=(e,w,d=0.55)=>ease((t-cue(e,w))/d);
+const ultimo=(e,ws)=>{ let r=-1; ws.forEach((w,i)=>{ if(t>=cue(e,w)) r=i; }); return r; };
+function tituloL(e,k){ const L=e.lamina; txt(L.titulo,80,190,{size:48,weight:800,fit:L.tag?1500:1760}); box(80,226,Math.min(1760,260*k),6,{fill:L.tag==='EJEMPLO'?C.ok:L.tag?C.am:C.cy,stroke:null,r:3});
+  if(L.tag) chip(1735,188,L.tag,L.tag==='EJEMPLO'?C.ok:C.am,k,28); }
+function pieL(e){ const p=e.lamina.pie; if(p) chip(960,985,p[0],C.am,kk(e,p[1]),38); }
+const LAM={
+  etapa(e){ const L=e.lamina, k=ease((t-e.ini+0.6)/0.9), cx=430, cy=560; g.beginPath(); g.arc(cx,cy,240,0,7); g.strokeStyle=C.line; g.lineWidth=14; g.stroke();
+    g.beginPath(); g.arc(cx,cy,240,-Math.PI/2,-Math.PI/2+Math.PI*2*L.n/8*k); g.strokeStyle=L.n>4?C.am:C.cy; g.lineCap='round'; g.stroke(); txt('ETAPA',cx,cy-140,{size:42,weight:800,align:'center',color:C.mut}); txt(String(L.n),cx,cy+20,{size:270,weight:800,align:'center',color:L.n>4?C.am:C.cy}); txt('de 8',cx,cy+170,{size:34,align:'center',color:C.mut});
+    txt(L.titulo,780,290,{size:84,weight:800,fit:1060}); txt(L.n>4?'se repite cada semana':'una sola vez, antes de ejecutar',784,365,{size:32,color:L.n>4?C.am:C.cy,weight:700});
+    L.filas.forEach(([a,b],i)=>{ const f=ease((t-e.ini-e.audio*(0.22+i*0.22))/0.6), y=430+i*150; alpha(f,()=>{ const x=780+(1-f)*60; box(x,y,1060,128,{stroke:C.line}); box(x,y,8,128,{fill:[C.cy,C.fg,C.ok][i],stroke:null,r:4}); txt(a,x+36,y+36,{size:27,color:C.mut}); txt(b,x+36,y+84,{size:37,weight:800,fit:990}); }); }); },
+  fichas(e){ const L=e.lamina, k=ease((t-e.ini+0.4)/0.7), n=L.items.length, filas=Math.ceil(n/2), alto=L.pie?645:715, h=Math.min(215,(alto-(filas-1)*22)/filas), y0=255+Math.max(0,(alto-(filas*h+(filas-1)*22))/2)*0.6, u=ultimo(e,L.items.map(x=>x[3])); tituloL(e,k);
+    const sy=y0+(filas*h+(filas-1)*22)/2;
+    L.items.forEach((it,i)=>{ const c=i%2,r=(i/2)|0, x=500+c*690, y=y0+r*(h+22), a=kk(e,it[3]), hot=i===u&&t<e.ini+e.audio;
+      if(a>0&&c===0) flow([[370,sy],[430,sy],[430,y+h/2],[495,y+h/2]],a,hot?C.cy:C.line,4);
+      alpha(0.14*k*(1-a),()=>box(x,y,665,h,{fill:'#0E192B'}));
+      pop(a,x+332,y+h/2,()=>{ box(x,y,665,h,{stroke:hot?C.cy:C.line,lw:hot?5:2,fill:hot?'#16294A':C.card}); g.beginPath(); g.arc(x+88,y+h/2,54,0,7); g.fillStyle='#0E192B'; g.fill(); icon(it[0],x+88,y+h/2,66,hot?C.cy:C.fg);
+        const l=wrap(it[1],480,35,800), s=it[2]?wrap(it[2],480,28,600):[], tot=l.length*42+s.length*35, y1=y+h/2-tot/2+21; l.forEach((q,j)=>txt(q,x+165,y1+j*42,{size:35,weight:800})); s.forEach((q,j)=>txt(q,x+165,y1+l.length*42+j*35-2,{size:28,color:hot?C.cy:C.mut})); }); });
+    station(230,sy-20,AREAS[L.area]?L.area:'planner',{icon:L.area==='excel'?'excel':undefined,label:L.area==='excel'?'Formato 2':undefined,r:112,size:32,hot:1,a:k}); pieL(e); },
+  pasos(e){ const L=e.lamina, k=ease((t-e.ini+0.4)/0.7), n=L.items.length, w=330, gap=(1760-n*w)/(n-1), y=310, h=440, u=ultimo(e,L.items.map(x=>x[3])); tituloL(e,k);
+    L.items.forEach((it,i)=>{ const x=80+i*(w+gap), a=kk(e,it[3]), hot=i===u, cx=x+w/2; alpha(0.16*k*(1-a),()=>box(x,y,w,h,{fill:'#0E192B'}));
+      if(i) flow([[x-gap+2,y+h/2],[x-4,y+h/2]],a,C.cy,6);
+      pop(a,cx,y+h/2,()=>{ box(x,y,w,h,{stroke:hot?C.cy:C.line,lw:hot?6:2,fill:hot?'#16294A':C.card}); txt(String(i+1),x+36,y+42,{size:38,weight:800,color:hot?C.cy:C.mut}); g.beginPath(); g.arc(cx,y+135,72,0,7); g.fillStyle='#0E192B'; g.fill(); icon(it[0],cx,y+135,92,hot?C.cy:C.fg);
+        const l=wrap(it[1],290,34,800); l.forEach((q,j)=>txt(q,cx,y+252+j*42,{size:34,weight:800,align:'center'})); wrap(it[2],290,28,600).forEach((q,j)=>txt(q,cx,y+256+l.length*42+j*36,{size:28,align:'center',color:C.am})); }); });
+    if(u>=0){ const x=80+u*(w+gap)+w/2, x0=u?x-(w+gap):x, p=kk(e,L.items[u][3],0.9); g.beginPath(); g.arc(lerp(x0,x,p),y+h+42,13,0,7); g.fillStyle=C.am; g.fill(); } alpha(k,()=>seg(80,y+h+42,1840,y+h+42,C.line,3)); pieL(e); },
+  dos(e){ const L=e.lamina, k=ease((t-e.ini+0.4)/0.7); tituloL(e,k); const all=L.cols.flatMap(c=>c[2].map(q=>q[1])), u=ultimo(e,all); let z=0;
+    L.cols.forEach(([n,ic,l],i)=>{ const x=80+i*890, col=i?C.am:C.cy; alpha(k,()=>{ box(x,265,870,740,{stroke:col,fill:'#0E192B'}); icon(ic,x+75,335,84,col); txt(n,x+140,335,{size:46,weight:800,color:col}); });
+      l.forEach(([s,w],j)=>{ const id=z++, a=kk(e,w), hot=id===u, h=l.length>4?88:118, y=405+j*(h+9); alpha(a,()=>{ const xx=x+28+(1-a)*50; box(xx,y,814,h,{r:12,stroke:hot?col:C.line,lw:hot?4:2,fill:hot?'#16294A':C.card}); icon('check',xx+46,y+h/2,42,C.ok); txt(s,xx+88,y+h/2+1,{size:33,weight:700,fit:705}); }); }); }); pieL(e); },
+  tabla(e){ const L=e.lamina, k=ease((t-e.ini+0.4)/0.7), nc=L.cab.length, n=L.filas.length, mx=L.cab.map((c,j)=>Math.max(c.length+3,...L.filas.map(f=>f[j].length))), s=mx.reduce((a,b)=>a+b,0), h=Math.min(112,(L.pie?545:600)/n), u=ultimo(e,L.filas.map(f=>f[nc])); tituloL(e,k); const X=[]; let x=120; mx.forEach(m=>{ X.push(x); x+=1680*m/s; });
+    const yb=275; alpha(k,()=>{ box(80,yb,1760,78+n*(h+8)+14,{fill:'#0E192B',stroke:C.cy}); L.cab.forEach((c,j)=>txt(c,X[j],yb+40,{size:27,color:C.mut,mono:true})); });
+    L.filas.forEach((f,i)=>{ const a=kk(e,f[nc]), y=yb+78+i*(h+8), hot=i===u; alpha(a,()=>{ box(96,y,1728,h,{r:12,stroke:hot?C.cy:null,lw:4,fill:hot?'#16294A':C.card}); for(let j=0;j<nc;j++){ const v=f[j], ul=j===nc-1; txt(v,X[j]+(1-a)*40,y+h/2+1,{size:34,weight:j&&!ul?600:800,fit:1680*mx[j]/s-24,color:ul?(v==='No terminó'?C.bad:v==='Cumplida'?C.ok:C.am):j===nc-2&&nc>3?C.cy:C.fg}); } }); }); pieL(e); },
+  coord(e){ const L=e.lamina, k=ease((t-e.ini+0.4)/0.7), n=L.items.length, h=Math.min(150,(690-(n-1)*20)/n), y0=285+(690-(n*h+(n-1)*20))/2, cy=y0+(n*h+(n-1)*20)/2, u=ultimo(e,L.items.map(x=>x[2])); tituloL(e,k);
+    L.items.forEach((it,i)=>{ const y=y0+i*(h+20), a=kk(e,it[2]), hot=i===u&&t<e.ini+e.audio, col=hot?C.cy:C.line, yy=y+h/2;
+      if(a>0){ flow([[395,cy],[470,cy],[470,yy],[548,yy]],a,col,hot?6:4); flow([[1525,cy],[1450,cy],[1450,yy],[1372,yy]],a,hot?C.am:C.line,hot?6:4); }
+      alpha(0.14*k*(1-a),()=>box(555,y,810,h,{fill:'#0E192B'}));
+      pop(a,960,yy,()=>{ box(555,y,810,h,{stroke:hot?C.cy:C.line,lw:hot?5:2,fill:hot?'#16294A':C.card}); g.beginPath(); g.arc(640,yy,50,0,7); g.fillStyle='#0E192B'; g.fill(); icon(it[0],640,yy,60,hot?C.cy:C.fg); const l=wrap(it[1],590,38,800); l.forEach((q,j)=>txt(q,715,yy+(j-(l.length-1)/2)*46,{size:38,weight:800})); }); });
+    station(240,cy-20,L.izq,{r:118,size:34,hot:1,a:k}); station(1680,cy-20,L.der,{r:118,size:34,hot:1,a:k}); pieL(e); },
+  gantt(e){ const L=e.lamina, k=ease((t-e.ini+0.4)/0.7); tituloL(e,k); const x0=640, w=116, y0=275, h=92, wk=L.filas.reduce((m,f)=>Math.max(m,f[2]),0), u=ultimo(e,L.hojas.map(x=>x[1]));
+    alpha(k,()=>{ box(80,y0,1760,66+L.filas.length*h+16,{fill:'#0E192B',stroke:C.cy}); txt('Entregable',115,y0+36,{size:27,color:C.mut,mono:true}); for(let i=0;i<wk;i++){ txt('S'+(i+1),x0+i*w+w/2,y0+36,{size:26,mono:true,color:C.mut,align:'center'}); seg(x0+i*w,y0+64,x0+i*w,y0+66+L.filas.length*h,'#17243a',2); } });
+    L.filas.forEach((f,i)=>{ const a=ease((t-e.ini-0.8-i*0.7)/0.8), y=y0+66+i*h; alpha(a,()=>{ txt((i+1)+' · '+f[0],115,y+h/2,{size:33,weight:800,fit:500}); box(x0+(f[1]-1)*w+5,y+16,((f[2]-f[1]+1)*w-10)*a,h-32,{r:12,fill:'#1E5C6B',stroke:C.cy,lw:3}); }); });
+    L.hojas.forEach(([s,m],i)=>{ const a=kk(e,m), x=80+i*296, y=860, hot=i===u&&t<e.ini+e.audio; alpha(0.18*k*(1-a),()=>box(x,y,280,110,{fill:'#0E192B'})); pop(a,x+140,y+55,()=>{ box(x,y,280,110,{stroke:hot?C.am:C.line,lw:hot?5:2,fill:hot?'#2A1F14':C.card}); icon('excel',x+46,y+55,44,hot?C.am:C.ok); const l=wrap(s,185,29,800); l.forEach((q,j)=>txt(q,x+82,y+55+(j-(l.length-1)/2)*35,{size:29,weight:800})); }); }); },
+  alerta(e){ const L=e.lamina, k=ease((t-e.ini+0.4)/0.7), G=['Al día','En riesgo','Atrasado'], col=[C.ok,C.am,C.bad], q=['Sigue igual','En observación','Plan de recuperación'], S=SERV.slice().sort((a,b)=>b[6]-a[6]), mx=Math.max(...S.map(s=>Math.abs(s[6]))), h=66; tituloL(e,k);
+    alpha(k,()=>{ box(80,265,1760,58+S.length*h+16,{fill:'#0E192B'}); [['Servicio',150],['Desviación contra la meta (puntos)',650],['Qué corresponde',1400]].forEach(([s,x])=>txt(s,x,297,{size:26,color:C.mut,mono:true})); });
+    S.forEach((s,i)=>{ const j=G.indexOf(s[4]), a=kk(e,L.marcas[j]), y=323+i*h, d=Math.abs(s[6]); alpha(Math.max(0.3*k,a),()=>{ box(96,y+3,1728,h-6,{r:10,fill:j===2&&a>0.5?'#2C1820':C.card,stroke:j===2&&a>0.5?C.bad:null,lw:3}); g.beginPath(); g.arc(124,y+h/2,10,0,7); g.fillStyle=col[j]; g.fill(); txt(s[0],150,y+h/2,{size:30,weight:700,fit:470}); box(650,y+h/2-13,4+540*d/mx*a,26,{r:8,fill:col[j],stroke:null}); txt((s[6]>0?'+':s[6]<0?'−':'')+d,675+540*d/mx*a,y+h/2,{size:28,mono:true,weight:700}); }); alpha(a,()=>{ icon(j===2?'alerta':j?'planner':'check',1420,y+h/2,40,col[j]); txt(q[j],1455,y+h/2,{size:30,weight:800,color:col[j],fit:350}); }); }); },
+  corrimiento(e){ const L=e.lamina, k=ease((t-e.ini+0.4)/0.7), m=L.marcas; tituloL(e,k); const X=[80,680,1280], ent=kk(e,m[1],1.6), sal=kk(e,m[2],1.8), emp=kk(e,m[3],1.8), ya=kk(e,m[0]);
+    ['Semana cerrada','Semana siguiente','La que sigue'].forEach((s,i)=>alpha(k,()=>{ box(X[i],270,560,500,{fill:'#0E192B',stroke:i===1&&ent>0.5&&sal<0.5?C.bad:C.line,lw:i===1?4:2}); txt(s,X[i]+280,312,{size:34,weight:800,align:'center'}); }));
+    const ta=(x,y,s,col,f)=>{ box(x+30,y,500,76,{r:12,stroke:col,fill:f??C.card,lw:3}); txt(s,x+280,y+39,{size:31,weight:700,align:'center'}); };
+    alpha(k,()=>{ ['Tarea cumplida','Tarea cumplida'].forEach((s,i)=>ta(X[0],350+i*88,s,C.ok)); });
+    alpha(Math.max(0.25*k,ya),()=>{ ['Tarea A','Tarea B'].forEach((s,i)=>ta(X[1],350+i*88,s,C.cy)); });
+    alpha(k,()=>{ ta(X[2],350,'Tarea E',C.cy); });
+    [['Tarea C',0],['Tarea D',1]].forEach(([s,i])=>alpha(Math.max(0.25*k,ya),()=>ta(lerp(X[1],X[2],sal),lerp(526+i*88+(ent>0?ent*0:0),438+i*88,sal)-Math.sin(Math.PI*sal)*0,s,sal>0.05?C.am:C.cy,sal>0.05?'#2A1F14':undefined)));
+    [['Pendiente 1',0],['Pendiente 2',1]].forEach(([s,i])=>alpha(k,()=>ta(lerp(X[0],X[1],ent),526+i*88+Math.sin(Math.PI*ent)*60*(1-sal)+(1-sal)*ent*14,s,C.bad,'#3A1D24')));
+    alpha(ent*(1-sal),()=>chip(960,805,'No alcanza la gente ni los equipos',C.bad,1,32)); alpha(sal,()=>chip(1560,805,'salieron de su semana',C.am,1,30));
+    alpha(k,()=>{ seg(120,935,1800,935,C.line,6); txt('Entrega del servicio',120,890,{size:30,color:C.mut}); const a=1250,b=lerp(1250,1650,emp); seg(a,905,a,965,C.ok,6); txt('meta',a,995,{size:28,color:C.ok,align:'center'}); if(emp>0.02){ seg(a,935,b,935,C.bad,10); seg(b,905,b,965,C.bad,6); txt('atraso',b,995,{size:28,color:C.bad,align:'center'}); } }); },
+};
+/* mezcla entre dibujo propio y lámina: cuando entra una se va la otra */
+function dibujar(i){ const cp=CAPS[i], es=cp.escenas; let j=0; while(j<es.length-1&&t>=es[j+1].ini-0.15) j++; const e=es[j], p=j?es[j-1]:null, m=j?ease((t-e.ini+0.15)/0.55):1;
+  const propio=a=>alpha(a,()=>{ g.save(); g.translate(0,58); DRAW[i](); g.restore(); });
+  if(e.lamina){ if(p&&m<1){ if(p.lamina) alpha(1-m,()=>LAM[p.lamina.tipo](p)); else propio(1-m); } alpha(m,()=>LAM[e.lamina.tipo](e)); }
+  else { if(p&&p.lamina&&m<1) alpha(1-m,()=>LAM[p.lamina.tipo](p)); propio(p&&p.lamina?m:1); } }
+
+/* Controles, audio y clic en estaciones. Con ?rec no se activa nada (grabación). */
+(function(){
+  if (location.search.includes('rec')) { document.body.classList.add('rec'); return; }
+  const $=id=>document.getElementById(id);
+  let VEL=1.15, T=0, playing=false, muted=false, last=0, curAudio=null, curId=null, started=false;
+  const scenes=CAPS.flatMap(c=>c.escenas), audios={};
+  const audio=id=>audios[id]||(audios[id]=new Audio('audio/'+id+'.mp3'));
+  function syncAudio(){
+    const e=scenes.find(s=>T>=s.ini && T<s.ini+s.audio-0.05);
+    if (curAudio && (!e || e.id!==curId || !playing)) curAudio.pause();
+    if (!e){ curId=null; curAudio=null; return; }
+    curId=e.id; curAudio=audio(e.id); curAudio.muted=muted; curAudio.playbackRate=VEL;
+    if (playing){ const want=T-e.ini; if (Math.abs(curAudio.currentTime-want)>0.3) curAudio.currentTime=want; if (curAudio.paused) curAudio.play().catch(()=>{}); }
+  }
+  function fmt(s){ return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'); }
+  function ui(){
+    if (!playing) document.body.classList.remove('idle');   // en pausa los controles quedan a la vista
+    $('play').textContent=playing?'❚❚ Pausa':'▶ Reproducir';
+    $('mute').textContent=muted?'Voz: no':'Voz: sí';
+    $('time').textContent=fmt(T)+' / '+fmt(TOTAL);
+    document.querySelectorAll('#caps button').forEach((b,i)=>b.classList.toggle('sel',i===chapterAt(T)));
+    $('seek').value=T;
+  }
+  function draw(){ render(T); syncAudio(); ui(); }
+  function loop(now){
+    const dt=Math.min(0.25,(now-last)/1000); last=now;
+    if (playing){
+      const i=chapterAt(T); let n=T+dt*VEL;
+      // «video continuo» marcado: pasa solo al siguiente capítulo; sin marcar, pausa al final de cada uno
+      if (!$('auto').checked && i<CAPS.length-1 && n>=CAPS[i].fin-0.06 && T<CAPS[i].fin-0.06){ n=CAPS[i].fin-0.06; playing=false; }
+      T=Math.min(n,TOTAL);
+      if (T>=TOTAL) playing=false;
+      draw();
+    }
+    requestAnimationFrame(loop);
+  }
+  function play(v){
+    if (!started){ started=true; $('start').style.display='none'; }
+    playing = v ?? !playing;
+    if (playing){ if (T>=TOTAL-0.05) T=0; const i=chapterAt(T); if (T>=CAPS[i].fin-0.1 && i<CAPS.length-1) T=CAPS[i+1].ini; close(); }
+    draw();
+  }
+  function seek(x){ T=Math.max(0,Math.min(TOTAL,x)); if(curAudio) curAudio.currentTime=0; curId=null; if(!started){started=true;$('start').style.display='none';} draw(); }
+  function close(){ $('info').style.display='none'; }
+  CAPS.forEach((c,i)=>{ const b=document.createElement('button'); b.textContent=i+1; b.title=c.titulo; b.onclick=()=>{ close(); seek(c.ini+(i?0.01:0)); play(true); }; $('caps').appendChild(b); });
+  $('seek').max=TOTAL; $('seek').oninput=e=>seek(+e.target.value);
+  $('play').onclick=()=>play(); $('start').onclick=()=>play(true);
+  $('vel').onchange=e=>{ VEL=+e.target.value; e.target.blur(); draw(); };
+  $('mute').onclick=()=>{ muted=!muted; draw(); };
+  const fs=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+  $('full').onclick=fs;
+  addEventListener('keydown',e=>{
+    const k=e.key.toLowerCase();
+    if (k===' '){ e.preventDefault(); play(); }
+    else if (k==='m'){ muted=!muted; draw(); }
+    else if (k==='f') fs();
+    else if (k==='escape') close();
+    else if (k==='arrowright') seek(CAPS[Math.min(CAPS.length-1,chapterAt(T)+1)].ini+0.01);
+    else if (k==='arrowleft') seek(CAPS[Math.max(0,chapterAt(T)-1)].ini+0.01);
+    else if (/^[0-9]$/.test(k)) seek(CAPS[(+k||10)-1].ini+0.01);
+    else if (k==='e') seek(CAPS[CAPS.length-1].ini+0.01);
+    if (e.target.tagName==='BUTTON' && k===' ') e.target.blur();
+  });
+  cv.addEventListener('click',e=>{
+    const r=cv.getBoundingClientRect(), px=(e.clientX-r.left)*W/r.width, py=(e.clientY-r.top)*H/r.height;
+    render(T);
+    const hit=hits.slice().reverse().find(h=>{ const p=h.m.transformPoint({x:h.x,y:h.y}); return Math.hypot(px-p.x,py-p.y)<=h.r*h.m.a; });
+    if (hit){ playing=false; draw(); $('info-t').textContent=AREAS[hit.key][0]; $('info-d').textContent=AREAS[hit.key][1]; $('info').style.display='block'; }
+    else if ($('info').style.display==='block') close(); else play();
+  });
+  $('info-x').onclick=close;
+  $('auto').checked=true; $('vel').value='1.15';
+  let idle; const wake=()=>{ document.body.classList.remove('idle'); clearTimeout(idle); idle=setTimeout(()=>{ if(playing) document.body.classList.add('idle'); },2500); };
+  addEventListener('mousemove',wake); wake();
+  addEventListener('message',e=>{ if(e.data==='reproducir'){ seek(0); play(true); } });   // botón de la portada
+  window.__jugador={seek, play, get t(){return T;}, get playing(){return playing;}};
+  // primer cuadro en reposo: ya armado, con el botón de inicio
+  T=sc(1,1).ini+sc(1,1).audio; draw(); T=0;
+  requestAnimationFrame(n=>{ last=n; loop(n); });
+})();
+
+</script></body></html>
